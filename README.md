@@ -18,7 +18,7 @@ The app splits a month's income into three buckets:
 What the app does:
 
 - **Summary** (`/`): the month's income, the Left to spend figure, a bar showing where the income went, and one column per bucket with its limit, what was spent and what is left, grouped by category. Income is set once per month, and a new month starts from the previous month's income.
-- **Expenses** (`/expenses`): the month's expenses, with month arrows and a month picker, and filters by category, type and a text search. On phones the table becomes cards. Editing or deleting an expense returns you to the same filtered list.
+- **Expenses** (`/expenses`): the month's expenses, with month arrows and a month picker, and filters by category, type and a text search. Editing or deleting an expense returns you to the same filtered list.
 - **New expense**: name, amount, date and category. When the name has been used before, the app *suggests* the category you used most for it. It never applies it on its own: you confirm. "Save and add another" keeps you on the form.
 - **Categories**: 19 default categories, plus your own with an emoji picker. Categories can be renamed and archived, never deleted.
 
@@ -60,9 +60,9 @@ flask run
 | `init_db.py`, `seed_demo.py` | Create the real database and the demo database. |
 | `templates/` | `layout.html` (header, footer, flash messages), `summary.html`, `expenses.html`, `expense_form.html`, `categories.html`, and small partials for the month navigation and the warning icon. |
 | `static/styles.css` | All the styles, built on the tokens in `DESIGN.md`. |
-| `static/*.js` | Small enhancements, none of them required: month picker, auto-applied filters, delete confirmation dialog, emoji picker, expense draft kept while you visit another page, flash messages that fade, and the phone toggle of the add-category form. |
+| `static/*.js` | Small enhancements, none of them required: month picker, auto-applied filters, delete confirmation dialog, emoji picker, expense draft kept while you visit another page, flash messages that fade, and the show/hide toggle of the add-category form on narrow screens. |
 | `tests/` | The pytest suite (see Tests). |
-| `DESIGN.md` | The visual design: colours, type, spacing, components and the phone layout. |
+| `DESIGN.md` | The visual design: colours, type, spacing, components and the responsive layout. |
 | `pytest.ini`, `requirements*.txt`, `ruff.toml` | Test, dependency and lint configuration. |
 
 ## Design decisions
@@ -78,7 +78,7 @@ For each decision I considered another option and picked what is best for a firs
 - **Savings is a goal, not a cap.** Two buckets limit spending and the third pushes you to save, which is the point of the rule. It never turns red.
 - **The category suggestion is plain SQL, with no AI.** It looks for the exact name, prefers active categories, breaks ties by use and recency, and always asks for confirmation.
 - **Security basics.** All SQL is parameterized, Jinja escapes output, deleting works only by POST, and the `next` and origin parameters are validated against open redirects.
-- **Progressive enhancement.** Every page works without JavaScript; the scripts only make it nicer. The interface is checked from 320px up, with 44px touch targets.
+- **Progressive enhancement.** Every page works without JavaScript; the scripts only make it nicer. The layout adapts to narrow screens, down to 320px.
 
 ## Tests
 

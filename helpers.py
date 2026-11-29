@@ -1,6 +1,7 @@
-# Convert monetary values ​​between euros and cents to ensure an user-friendly environment
+# Helpers: euro and cent conversion, month and date labels, and emoji validation
 
 import re
+from datetime import datetime
 from decimal import (  # Class used for working with decimal numbers with precision
     ROUND_HALF_UP,
     Decimal,
@@ -73,6 +74,11 @@ def cents_to_eur(cents: int) -> str:  # Receives an integer and returns a string
     return f"{sign}{euros:,}".replace(",", ".") + f",{rest:02d} €"  # European format 1.234,56 €
 
 
+def cents_to_field(cents: int) -> str:
+    """Format cents for an input field, without the euro sign: 123456 -> '1.234,56'."""
+    return cents_to_eur(cents).removesuffix(" €")
+
+
 def eur_to_cents(text: str) -> int | None:
     """Convert a European-formatted euro amount to integer cents."""
     # '12,34' -> 1234; '1.234,56' -> 123456
@@ -100,14 +106,23 @@ def eur_to_cents(text: str) -> int | None:
         return None
 
     return int(
-        (value * 100).quantize(  # To ensure that values ​​are stored with exactly
+        (value * 100).quantize(  # To ensure that values are stored with exactly
             Decimal("1"),
             rounding=ROUND_HALF_UP,  # 2 decimal places for cents
         )
     )
 
 
-def format_date(iso_date):
-    """'2026-11-27' -> '27/11/2026'."""
+def format_date(iso_date, with_year=False):
+    """'2026-11-27' -> '27 Nov'; with the year: '27 Nov 2026'."""
     year, month, day = iso_date.split("-")
-    return f"{day}/{month}/{year}"
+    label = f"{day} {MONTH_NAMES[int(month) - 1][:3].capitalize()}"
+    return f"{label} {year}" if with_year else label
+
+
+def parse_month(text):
+    """Return text as a normalized 'YYYY-MM' month, or None if it is not a valid month."""
+    try:
+        return datetime.strptime(text, "%Y-%m").strftime("%Y-%m")
+    except (TypeError, ValueError):
+        return None

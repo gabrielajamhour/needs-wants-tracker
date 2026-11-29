@@ -1,33 +1,28 @@
+// Success and info messages fade out by themselves; errors stay until they are closed.
 (function () {
-    var AUTO_HIDE_MS = 3000;
+    var DELAY = 3000;
+    var FADE = 300;
 
     function dismiss(flash) {
-        if (flash.classList.contains("is-leaving")) {
-            return;
-        }
         flash.classList.add("is-leaving");
-        setTimeout(function () { flash.remove(); }, 300);
+        setTimeout(function () {
+            flash.remove();
+        }, FADE);
     }
 
     document.querySelectorAll(".flash").forEach(function (flash) {
-        flash.querySelector(".flash-close").addEventListener("click", function () {
-            dismiss(flash);
-        });
-
-        // Errors stay until dismissed: people need time to read them and fix the problem
-        if (flash.dataset.flash === "error") {
-            return;
+        var close = flash.querySelector(".flash-close");
+        if (close) {
+            close.hidden = false;
+            close.addEventListener("click", function () {
+                dismiss(flash);
+            });
         }
 
-        var timer = setTimeout(function () { dismiss(flash); }, AUTO_HIDE_MS);
-
-        function pause() { clearTimeout(timer); }
-        function resume() { timer = setTimeout(function () { dismiss(flash); }, AUTO_HIDE_MS); }
-
-        // Do not hide the message while it is hovered or focused
-        flash.addEventListener("mouseenter", pause);
-        flash.addEventListener("mouseleave", resume);
-        flash.addEventListener("focusin", pause);
-        flash.addEventListener("focusout", resume);
+        if (!flash.classList.contains("error")) {
+            setTimeout(function () {
+                dismiss(flash);
+            }, DELAY);
+        }
     });
 })();

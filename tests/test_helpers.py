@@ -1,6 +1,14 @@
 import pytest
 
-from helpers import cents_to_eur, eur_to_cents, format_date, month_label, shift_month
+from helpers import (
+    cents_to_eur,
+    cents_to_field,
+    eur_to_cents,
+    format_date,
+    month_label,
+    parse_month,
+    shift_month,
+)
 
 
 @pytest.mark.parametrize(
@@ -83,8 +91,35 @@ def test_month_label(month, label):
 
 
 @pytest.mark.parametrize(
-    "iso, label",
-    [("2026-11-27", "27/11/2026"), ("2026-01-05", "05/01/2026"), ("2027-12-31", "31/12/2027")],
+    "iso, with_year, label",
+    [
+        ("2026-11-27", False, "27 Nov"),
+        ("2026-01-05", False, "05 Jan"),
+        ("2027-12-31", True, "31 Dec 2027"),
+    ],
 )
-def test_format_date(iso, label):
-    assert format_date(iso) == label
+def test_format_date(iso, with_year, label):
+    """Verify that ISO dates become day and month labels, with the year when asked."""
+    assert format_date(iso, with_year) == label
+
+
+def test_cents_to_field():
+    """Verify that amounts are formatted for input fields without the euro sign."""
+    assert cents_to_field(123456) == "1.234,56"
+    assert cents_to_field(0) == "0,00"
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("2026-11", "2026-11"),
+        ("2026-1", "2026-01"),
+        ("2026-13", None),
+        ("abc", None),
+        ("", None),
+        (None, None),
+    ],
+)
+def test_parse_month(text, expected):
+    """Verify that only valid YYYY-MM months are accepted and normalized."""
+    assert parse_month(text) == expected

@@ -159,12 +159,43 @@ def test_list_defaults_to_the_current_month(client, add_expense):
     assert "Current" in page and "Older" not in page
 
 
-def test_month_menu_always_offers_the_current_month(client):
-    """Verify that the month menu includes the current month and the 'all' option."""
+def test_list_offers_all_months_and_back_to_one_month(client):
+    """Verify that the list starts on the current month and can switch to all months and back."""
     page = client.get("/expenses").data.decode()
-    assert 'value="2026-11"' in page and 'value="all"' in page
+    assert "November 2026" in page
+    assert 'href="/expenses?month=all">All months</a>' in page
+
+    all_months = client.get("/expenses?month=all").data.decode()
+    assert 'href="/expenses">Back to one month</a>' in all_months
 
 
 def test_new_expense_form_defaults_to_today(client):
     """Verify that the new expense form defaults the date to today."""
     assert 'value="2026-11-15"' in client.get("/expenses/new").data.decode()
+
+
+def test_empty_list_messages_depend_on_what_is_empty(client):
+    """Verify that the empty list message says if the app, the month or the filters are empty."""
+    page = client.get("/expenses?month=all").get_data(as_text=True)
+    assert "No expenses recorded yet." in page
+
+    page = client.get("/expenses?month=2026-01").get_data(as_text=True)
+    assert "No expenses in January 2026." in page
+
+    page = client.get("/expenses?month=2026-11&q=zzz").get_data(as_text=True)
+    assert "No expenses match these filters." in page
+
+
+def test_invalid_month_on_the_list_uses_the_remembered_month(client):
+    """Verify that an invalid month in the list URL falls back to the remembered month."""
+    page = client.get("/expenses?month=abc").get_data(as_text=True)
+    assert "November 2026" in page
+
+
+def test_saving_a_new_expense_shows_its_month(client, add_expense):
+    """Verify that saving lands on the list of the month the expense belongs to."""
+    response = add_expense(date="2026-09-05")
+    assert response.headers["Location"].endswith("/expenses?month=2026-09")
+
+    page = client.get(response.headers["Location"]).get_data(as_text=True)
+    assert "September 2026" in page

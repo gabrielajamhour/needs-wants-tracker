@@ -2,18 +2,20 @@ import os
 from datetime import date, datetime
 from urllib.parse import urlsplit
 
-from flask import Flask, abort, flash, jsonify, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, jsonify, redirect, render_template, request, session, url_for
 
 # Imports from other files in the project
-from budget import build_cards
+from budget import build_cards, build_income_bar
 from db import DEFAULT_DB_PATH, close_db, get_db
 from helpers import (
     DEFAULT_EMOJI,
     cents_to_eur,
+    cents_to_field,
     emoji_error,
     eur_to_cents,
     format_date,
     month_label,
+    parse_month,
     shift_month,
 )
 
@@ -27,7 +29,8 @@ app.add_template_filter(month_label, "month_label")
 app.add_template_filter(format_date, "date_label")
 
 # Types of expenses
-VALID_TYPES = {"needs", "wants", "savings"}
+TYPE_ORDER = ("needs", "wants", "savings")
+VALID_TYPES = set(TYPE_ORDER)
 
 # Custom order for category types
 TYPE_ORDER_SQL = "CASE c.type WHEN 'needs' THEN 1 WHEN 'wants' THEN 2 ELSE 3 END"
@@ -44,6 +47,11 @@ def today():
     return date.today()
 
 
+def remembered_month():
+    """Return the month the user chose last, or the current month if none yet."""
+    return session.get("month") or today().strftime("%Y-%m")
+
+
 def get_categories(include_archived=False, keep_id=None):
     """Retrieve active categories, optionally including archived categories."""
 
@@ -52,10 +60,10 @@ def get_categories(include_archived=False, keep_id=None):
     params = []
 
     if not include_archived:
-        # Since it is False by default, the 'not' makes it True, and the block executes
+        # Active categories only, plus keep_id even if archived, so editing an expense
+        # can still show its current category; -1 matches no category when there is none to keep
         sql += " WHERE is_active = 1 OR id = ?"
         params.append(keep_id if keep_id is not None else -1)
-    # In practice, it returns only the active categories (id = -1, which acts as an impossible ID)
 
     sql += f""" ORDER BY is_active DESC, 
                 {TYPE_ORDER_SQL.replace("c.type", "type")}, 
@@ -65,33 +73,35 @@ def get_categories(include_archived=False, keep_id=None):
 
 
 def parse_expense_form(form, valid_category_ids):
-    """Validate expense form data and return the parsed values and errors."""
+    """Validate expense form data and return the parsed values and the errors by field."""
     name = form.get("name", "").strip()
     amount_cents = eur_to_cents(form.get("amount", ""))
     category_id = form.get("category_id", type=int)
     date_text = form.get("date", "")
 
-    # Created an empty list to store ALL the errors encountered during validation
-    errors = []
-
-    if not name:  # In Python, an empty string "" is considered false
-        errors.append("Enter a name.")
-    elif len(name) > MAX_NAME_LENGTH:
-        errors.append(f"Name must be at most {MAX_NAME_LENGTH} characters.")
+    # One message per field, in the order the fields appear on the page
+    errors = {}
 
     if amount_cents is None or amount_cents <= 0:
-        errors.append("Enter an amount greater than zero, using a comma for cents (e.g. 12,50).")
+        errors["amount"] = (
+            "Enter an amount greater than zero, using a comma for cents (e.g. 12,50)."
+        )
     elif amount_cents > MAX_AMOUNT_CENTS:
-        errors.append("Amount is too large.")
+        errors["amount"] = "Amount is too large."
+
+    if not name:  # In Python, an empty string "" is considered false
+        errors["name"] = "Enter a name."
+    elif len(name) > MAX_NAME_LENGTH:
+        errors["name"] = f"Name must be at most {MAX_NAME_LENGTH} characters."
 
     if category_id not in valid_category_ids:
-        errors.append("Choose a category.")
+        errors["category_id"] = "Choose a category."
 
     date_iso = None
     try:
         date_iso = datetime.strptime(date_text, "%Y-%m-%d").date().isoformat()
     except ValueError:
-        errors.append("Enter a valid date.")
+        errors["date"] = "Enter a valid date."
 
     return (name, amount_cents, date_iso, category_id), errors
 
@@ -135,6 +145,26 @@ def safe_next(target):
     return target
 
 
+# Pages where "New expense" can be opened from, so "Back" and "Cancel" can return there
+ORIGIN_PAGES = {"/", "/expenses", "/categories"}
+
+
+def safe_origin(target):
+    """Validate the page "New expense" was opened from; anything else goes back to Expenses."""
+
+    default = url_for("list_expenses")
+
+    if not target:
+        return default
+
+    parts = urlsplit(target)
+
+    if parts.scheme or parts.netloc or parts.path not in ORIGIN_PAGES:
+        return default
+
+    return target
+
+
 def category_name_exists(db, name, exclude_id=None):
     """Check whether another category uses this name (case-insensitive)."""
     row = db.execute(
@@ -144,7 +174,17 @@ def category_name_exists(db, name, exclude_id=None):
     return row is not None
 
 
-def render_categories(show, form=None, edit=None, status=200):
+def count_categories_by_type():
+    """Count the categories of each type, archived ones included; the key "" is the total."""
+    counts = {"needs": 0, "wants": 0, "savings": 0}
+    rows = get_db().execute("SELECT type, COUNT(*) AS n FROM categories GROUP BY type")
+    for row in rows:
+        counts[row["type"]] = row["n"]
+    counts[""] = sum(counts.values())
+    return counts
+
+
+def render_categories(show, form=None, edit=None, errors=None, status=200):
     """Render the categories page, optionally with what the user typed after an error."""
     where, params = ("WHERE c.type = ?", (show,)) if show else ("", ())
     rows = (
@@ -162,9 +202,36 @@ def render_categories(show, form=None, edit=None, status=200):
         )
         .fetchall()
     )
+
+    # One group per type, in the usual order; types with nothing to show are left out
+    groups = [
+        {"type": kind, "categories": [c for c in rows if c["type"] == kind]} for kind in TYPE_ORDER
+    ]
+    groups = [group for group in groups if group["categories"]]
+
+    # "Rename" links open the page with ?edit=<id>: that row becomes the rename form
+    if edit is None:
+        edit_id = request.args.get("edit", type=int)
+        current = next((c for c in rows if c["id"] == edit_id), None)
+        if current:
+            edit = {
+                "id": current["id"],
+                "name": current["name"].capitalize(),
+                "emoji": current["emoji"],
+            }
+
     form = form or {"name": "", "type": "", "emoji": DEFAULT_EMOJI}
+
     return (
-        render_template("categories.html", categories=rows, selected=show, form=form, edit=edit),
+        render_template(
+            "categories.html",
+            groups=groups,
+            selected=show,
+            form=form,
+            edit=edit,
+            errors=errors or {},
+            counts=count_categories_by_type(),
+        ),
         status,
     )
 
@@ -172,7 +239,11 @@ def render_categories(show, form=None, edit=None, status=200):
 @app.context_processor
 def inject_constants():
     """Make application constants available to all templates."""
-    return {"MAX_CATEGORY_NAME_LENGTH": MAX_CATEGORY_NAME_LENGTH}
+    return {
+        "MAX_CATEGORY_NAME_LENGTH": MAX_CATEGORY_NAME_LENGTH,
+        "MAX_NAME_LENGTH": MAX_NAME_LENGTH,
+        "TYPE_ORDER": TYPE_ORDER,
+    }
 
 
 @app.route("/expenses")
@@ -180,7 +251,6 @@ def list_expenses():
     """Display expenses with the selected filters and totals."""
     db = get_db()
 
-    current_month = today().strftime("%Y-%m")
     month = request.args.get("month")
     category_id = request.args.get("category_id", type=int)
     category_type = request.args.get("type", "")
@@ -189,16 +259,14 @@ def list_expenses():
     conditions, params = [], []
 
     if month is None:
-        month = current_month
+        month = remembered_month()
     elif month in ("", "all"):
         month = ""
     else:
-        try:
-            month = datetime.strptime(month, "%Y-%m").strftime("%Y-%m")
-        except ValueError:
-            month = current_month
+        month = parse_month(month) or remembered_month()  # A bad value in the URL is ignored
 
     if month:
+        session["month"] = month  # Shared with the other pages
         conditions.append("strftime('%Y-%m', e.date) = ?")
         params.append(month)
 
@@ -216,22 +284,25 @@ def list_expenses():
         conditions.append("e.name LIKE ? ESCAPE '\\'")
         params.append(like_pattern(search_query))
 
+    # Filters that travel with the month links
+    keep = {
+        key: value
+        for key, value in (
+            ("category_id", category_id),
+            ("type", category_type),
+            ("q", search_query),
+        )
+        if value
+    }
+
     month_links = None
 
     if month:
-        keep = {
-            key: value
-            for key, value in (
-                ("category_id", category_id),
-                ("type", category_type),
-                ("q", search_query),
-            )
-            if value
-        }
         month_links = {
             "month": month,
             "prev_url": url_for("list_expenses", month=shift_month(month, -1), **keep),
             "next_url": url_for("list_expenses", month=shift_month(month, 1), **keep),
+            "keep": keep,
         }
 
     where = "WHERE " + " AND ".join(conditions) if conditions else ""
@@ -249,24 +320,11 @@ def list_expenses():
     ).fetchall()
     # 'f' allows you to insert the 'where' variable into the query
 
-    # Store months for which there are recorded expenses
-    months = [
-        row["month"]
-        for row in db.execute(
-            "SELECT DISTINCT strftime('%Y-%m', date) AS month FROM expenses ORDER BY month DESC"
-        )
-    ]
-
-    if current_month not in months:
-        months.insert(0, current_month)
-        months.sort(reverse=True)
-
     return render_template(
-        "index.html",
+        "expenses.html",
         expenses=expenses,
         total=sum(e["amount_cents"] for e in expenses),
         categories=get_categories(include_archived=True),
-        months=months,
         filters={
             "month": month,
             "category_id": category_id,
@@ -274,6 +332,8 @@ def list_expenses():
             "q": search_query,
         },
         month_links=month_links,
+        all_months_url=url_for("list_expenses", month="all", **keep),
+        one_month_url=url_for("list_expenses", **keep),
     )
 
 
@@ -283,10 +343,13 @@ def new_expense():
 
     categories = get_categories()
 
+    origin = request.args.get("next")  # The page the person came from, if any
+    back_url = safe_origin(origin)
+
     if request.method == "POST":
         values, errors = parse_expense_form(request.form, {c["id"] for c in categories})
 
-        if not errors:  # In Python, an empty list is considered false
+        if not errors:  # In Python, an empty dict is considered false
             db = get_db()
             db.execute(
                 "INSERT INTO expenses (name, amount_cents, date, category_id) VALUES (?, ?, ?, ?)",
@@ -296,17 +359,19 @@ def new_expense():
 
             flash("Expense added.", "success")  # Flask's temporary messaging system
 
-            return redirect(url_for("list_expenses"))
+            if request.form.get("action") == "add_another":
+                return redirect(url_for("new_expense", next=origin))
 
-        for message in errors:
-            flash(message, "error")
+            return redirect(url_for("list_expenses", month=values[2][:7]))
 
         return render_template(
             "expense_form.html",
             heading="New expense",
             categories=categories,
             form=request.form,
-            back_url=url_for("list_expenses"),
+            errors=errors,
+            back_url=back_url,
+            add_another=True,
         ), 400
 
     return render_template(
@@ -314,7 +379,9 @@ def new_expense():
         heading="New expense",
         categories=categories,
         form={"date": today().isoformat()},
-        back_url=url_for("list_expenses"),
+        back_url=back_url,
+        use_draft=True,
+        add_another=True,
     )
 
 
@@ -352,20 +419,18 @@ def edit_expense(expense_id):
 
             return redirect(back_url)
 
-        for message in errors:
-            flash(message, "error")
-
         return render_template(
             "expense_form.html",
             heading="Edit expense",
             categories=categories,
             form=request.form,
+            errors=errors,
             back_url=back_url,
         ), 400
 
     form = {
         "name": expense["name"],
-        "amount": cents_to_eur(expense["amount_cents"]).removesuffix(" €"),
+        "amount": cents_to_field(expense["amount_cents"]),
         "date": expense["date"],
         "category_id": expense["category_id"],
     }
@@ -402,20 +467,34 @@ def summary():
     db = get_db()
 
     # The user can choose which month they wish to view
-    # If none is selected, the system automatically displays the current month
-    month = request.values.get("month") or today().strftime("%Y-%m")
+    # If none is selected, it shows the month chosen last (or the current month)
+    requested = request.values.get("month")
+    month = parse_month(requested) if requested else None
 
-    try:
-        month = datetime.strptime(month, "%Y-%m").strftime("%Y-%m")
-        # ensuring that the received month has a valid format
-    except ValueError:
+    if requested and month is None and request.method == "POST":
         abort(400)
 
+    month = month or remembered_month()  # A bad value in a link is ignored
+    session["month"] = month
+
+    # The income form is hidden until the user asks to edit (link with ?edit=income)
+    editing = request.args.get("edit") == "income"
+
+    # What the income form shows again when the submitted value is not valid
+    income_error = None
+    submitted_income = None
+    status = 200
+
     if request.method == "POST":
-        income_cents = eur_to_cents(request.form.get("income", ""))
+        raw_income = request.form.get("income", "")
+        income_cents = eur_to_cents(raw_income)
 
         if income_cents is None or not 0 <= income_cents <= MAX_AMOUNT_CENTS:
-            flash("Enter a valid income (e.g. 1.000,00).", "error")
+            # Show the page again with the form open, what the user typed and the message
+            income_error = "Enter a valid income (e.g. 1.000,00)."
+            submitted_income = raw_income
+            editing = True
+            status = 400
 
         else:
             db.execute(
@@ -431,7 +510,7 @@ def summary():
 
             flash("Income saved.", "success")
 
-        return redirect(url_for("summary", month=month))
+            return redirect(url_for("summary", month=month))
 
     budget = db.execute(
         "SELECT income_cents FROM budgets WHERE month = ?",
@@ -439,6 +518,25 @@ def summary():
     ).fetchone()
 
     income = budget["income_cents"] if budget else None
+
+    # A month without income starts from the latest earlier month that has one
+    income_value = cents_to_field(income) if income is not None else ""
+    suggested_from = None
+
+    if editing and income is None:
+        previous = db.execute(
+            "SELECT month, income_cents FROM budgets WHERE month < ? ORDER BY month DESC LIMIT 1",
+            (month,),
+        ).fetchone()
+
+        if previous:
+            income_value = cents_to_field(previous["income_cents"])
+            suggested_from = previous["month"]
+
+    # After an invalid value the field shows what the user typed, not the suggestion
+    if submitted_income is not None:
+        income_value = submitted_income
+        suggested_from = None
 
     category_totals = db.execute(
         """
@@ -455,7 +553,7 @@ def summary():
     # Use COALESCE to substitute NULL values to 0,
     # as a category with no expenses returns NULL when attempting to do the SUM
 
-    # Store the total spent by category type (needs/wants)
+    # Store the total spent by category type (needs, wants and savings)
     spent = {}
 
     for row in category_totals:
@@ -465,6 +563,9 @@ def summary():
 
     # Budget cards
     cards = build_cards(income, spent)
+
+    income_bar = build_income_bar(income, spent)
+    left = income - total_spent if income is not None else None
 
     month_links = {
         "month": month,
@@ -476,13 +577,18 @@ def summary():
         "summary.html",
         month=month,
         income=income,
-        income_value=(cents_to_eur(income).removesuffix(" €") if income is not None else ""),
+        editing=editing,
+        income_value=income_value,
+        income_error=income_error,
+        suggested_from=suggested_from,
         cards=cards,
+        income_bar=income_bar,
+        left=left,
         total_spent=total_spent,
         breakdown=[r for r in category_totals if r["total"] > 0],
         # So as to not display categories with zero spending
         month_links=month_links,
-    )
+    ), status
 
 
 @app.get("/summary")
@@ -507,7 +613,7 @@ def suggest_category():
         SELECT c.id, c.name, c.emoji, c.type
         FROM expenses e
             JOIN categories c ON c.id = e.category_id
-        WHERE lower(e.name) = lower(?)
+        WHERE lower(e.name) = lower(?) AND c.is_active = 1
         GROUP BY c.id
         ORDER BY COUNT(*) DESC, MAX(e.date) DESC
         LIMIT 1
@@ -549,22 +655,28 @@ def manage_categories():
         emoji = request.form.get("emoji", "").strip() or DEFAULT_EMOJI
         emoji_problem = emoji_error(emoji)
 
-        error = None
-        if not name:
-            error = "Enter a category name."
-        elif len(name) > MAX_CATEGORY_NAME_LENGTH:
-            error = f"Category name must be at most {MAX_CATEGORY_NAME_LENGTH} characters."
-        elif category_type not in VALID_TYPES:
-            error = "Choose a type."
-        elif emoji_problem:
-            error = emoji_problem
-        elif category_name_exists(db, name):
-            error = "That category already exists."
+        # One message per field, in the order the fields appear on the page
+        errors = {}
 
-        if error:
-            flash(error, "error")
+        if emoji_problem:
+            errors["emoji"] = emoji_problem
+
+        if not name:
+            errors["name"] = "Enter a category name."
+        elif len(name) > MAX_CATEGORY_NAME_LENGTH:
+            errors["name"] = f"Category name must be at most {MAX_CATEGORY_NAME_LENGTH} characters."
+        elif category_name_exists(db, name):
+            errors["name"] = "That category already exists."
+
+        if category_type not in VALID_TYPES:
+            errors["type"] = "Choose a type."
+
+        if errors:
             return render_categories(
-                show, form={"name": raw_name, "type": category_type, "emoji": emoji}, status=400
+                show,
+                form={"name": raw_name, "type": category_type, "emoji": emoji},
+                errors=errors,
+                status=400,
             )
 
         db.execute(
@@ -600,19 +712,19 @@ def edit_category(category_id):
     emoji = request.form.get("emoji", "").strip() or category["emoji"]
     emoji_problem = None if emoji == category["emoji"] else emoji_error(emoji)
 
-    error = None
+    # One message per field, in the order the fields appear in the row
+    errors = {}
+
+    if emoji_problem:
+        errors["emoji"] = emoji_problem
+
     if not name or len(name) > MAX_CATEGORY_NAME_LENGTH:
-        error = f"Enter a name of up to {MAX_CATEGORY_NAME_LENGTH} characters."
-
-    elif emoji_problem:
-        error = emoji_problem
-
+        errors["name"] = f"Enter a name of up to {MAX_CATEGORY_NAME_LENGTH} characters."
     elif name != category["name"] and category_name_exists(db, name, category_id):
-        error = "That category already exists."
+        errors["name"] = "That category already exists."
 
-    if error:
-        flash(error, "error")
-        edit = {"id": category_id, "name": raw_name, "emoji": emoji}
+    if errors:
+        edit = {"id": category_id, "name": raw_name, "emoji": emoji, "errors": errors}
         return render_categories(show, edit=edit, status=400)
 
     if name == category["name"] and emoji == category["emoji"]:

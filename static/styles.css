@@ -1,62 +1,121 @@
-/* Design tokens: colors, spacing scale and border radius */
+/* Design tokens from DESIGN.md (Needs/Wants design system) */
 :root {
-    --color-text: #1f2328;
-    --color-muted: #5b6470;
-    --color-border: #c9cfd6;
-    --color-border-strong: #8a929c;
-    --color-surface: #fff;
-    --color-primary: #1f6f6b;
-    --color-primary-dark: #185a57;
-    --color-danger: #b42318;
-    --color-danger-bg: #fdecea;
+    /* Page and surfaces */
+    --color-paper: #f7f9f8;
+    --color-surface: #ebf0ee;
+    --color-surface-row: #eef3f1;
+    --color-field: #fff;
 
+    /* Ink */
+    --color-ink: #06525c;
+    --color-ink-strong: #03383f;
+    --color-muted: #2f737d;
+    --color-on-ink: #f7f9f8;
+
+    /* Lines */
+    --color-border: #9fb9b4;
+    --color-hairline: #cfdcd8;
+    --color-hairline-soft: #e1e9e6;
+
+    /* The three buckets: the only chroma in the interface */
+    --color-needs: #2b59c3;
+    --color-wants: #c4532f;
+    --color-wants-text: #b4482a;
+    --color-savings: #b8861c;
+    --color-savings-text: #8a6410;
+
+    /* Destructive confirmation only */
+    --color-danger: #b42318;
+
+    /* Typography */
+    --font-text: "Instrument Sans", system-ui, sans-serif;
+    --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    /* Spacing: 4px base */
     --space-1: 4px;
     --space-2: 8px;
-    --space-3: 16px;
-    --space-4: 24px;
-    --space-5: 32px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
 
-    --radius: 6px;
+    /* Shapes */
+    --radius-sm: 2px;
+    --radius-md: 4px;
+
+    /* Layout */
+    --container: 1080px;
+    --header-height: 68px;
+    --control-height: 44px;
+    --control-height-small: 36px;
+    --gutter: 40px;
+}
+
+/* Keyboard focus: one ink ring on every control (never a bucket colour) */
+:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
 }
 
 /* Apply border-box sizing to all elements and their pseudo-elements */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
-}
-
-/* Prevent inputs and select elements from exceeding their container width */
-input, select {
-    max-width: 100%;
-    min-width: 0;
 }
 
 /* Page body */
 body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
-    font-family: system-ui, sans-serif;
-    color: var(--color-text);
-    background: #f6f7f9;
+    font-family: var(--font-text);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-ink);
+    background: var(--color-paper);
 }
 
-/* Main content area */
+/* Main content area: shares the container of the header */
 main {
-    max-width: 1000px;
+    flex: 1;
+    width: 100%;
+    max-width: var(--container);
     margin: 0 auto;
-    padding: 24px;
+    padding: var(--space-5) var(--gutter);
+}
+
+.site-footer {
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--color-hairline);
+}
+
+.footer-inner {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--space-4) var(--gutter) var(--space-6);
+  font-size: 13px;
+  color: var(--color-muted);
+  text-align: center;
 }
 
 /* Tables */
 table {
     width: 100%;
     border-collapse: collapse;
-    background: #fff;
+    background: var(--color-field);
 }
 
 /* Table headers and cells */
-th, td {
+th,
+td {
     text-align: left;
-    padding: 12px;
-    border-bottom: 1px solid var(--color-border);
+    padding: 10px 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-hairline);
 }
 
 /* Table header cells */
@@ -65,33 +124,60 @@ th {
     color: var(--color-muted);
 }
 
-/* Numeric values */
+/* Numeric values: ledger figures */
 .num {
     text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
 }
 
-/* Flash messages */
+/* Flash messages: a bordered line under the header */
 .flash {
-    padding: 12px;
-    border-radius: 6px;
-    border: 1px solid var(--color-border);
-    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    transition: opacity 0.3s ease;
 }
 
-/* Success flash messages */
-.flash.success {
-    border-color: var(--color-primary);
+.flash p {
+    margin: 0;
 }
 
-/* Error flash messages */
+/* Errors get the strong ink border instead of a new colour */
 .flash.error {
-    border-color: var(--color-danger);
-    color: var(--color-danger);
+    border-color: var(--color-ink);
 }
 
-/* Informational flash messages */
-.flash.info {
-    border-color: var(--color-border-strong);
+/* Fading out before the message is removed */
+.flash.is-leaving {
+    opacity: 0;
+}
+
+/* Close button: a small quiet square */
+.flash-close {
+    flex-shrink: 0;
+    width: var(--control-height-small);
+    min-height: var(--control-height-small);
+    padding: 0;
+}
+
+.flash-close svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* No fade for people who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+    .flash {
+        transition: none;
+    }
 }
 
 /* Form fields */
@@ -102,32 +188,39 @@ form .field {
 /* Form labels */
 label {
     display: block;
-    font-size: 0.9rem;
+    font-size: 13px;
+    color: var(--color-muted);
 }
 
-/* Form inputs and dropdowns */
-input, select {
+/* Form inputs and dropdowns; they never exceed their container */
+input,
+select {
     display: block;
     width: 100%;
-    min-height: 44px;
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--control-height);
     margin-top: 6px;
-    padding: 10px 12px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 6px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-field);
+    color: var(--color-ink);
     font: inherit;
 }
 
 /* Hint text */
 .hint {
-    font-size: 0.85rem;
+    font-size: 14px;
     color: var(--color-muted);
 }
 
-/* Form rows */
+/* Form rows: fields side by side, aligned at the bottom and centered (used by the expense filters) */
 .row {
-    display: flex; 
+    display: flex;
     gap: 12px;
     align-items: end;
+    justify-content: center;
     flex-wrap: wrap;
     margin-bottom: 16px;
 }
@@ -137,158 +230,192 @@ input, select {
     width: auto;
 }
 
-/* Card grid layout */
-.cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr); 
-    gap: 16px;
-    margin: 24px 0;
-}
-
-/* Cards that span the full width of the grid */
-.card-wide {
-    grid-column: 1 / -1;
-}
-
-/* Heading cells for each expense type section */
-.type-heading th {
-    color: #fff;
-    font-size: 0.95rem;
-}
-
-/* Heading color for the needs section */
-.type-needs .type-heading th {
-    background: var(--color-primary);
-}
-
-/* Heading color for the wants section */
-.type-wants .type-heading th {
-    background: #6b4fa3;
-}
-
-/* Heading color for the savings section */
-.type-savings .type-heading th {
-    background: #1f5fa8;
-}
-
-/* Stack cards in a single column on screens up to 800px wide */
-@media (max-width: 800px) {
-    .cards { grid-template-columns: 1fr; }
-}
-
-/* Summary cards */
-.card {
-    background: #fff;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    padding: 20px;
-}
-
-/* Progress bar container */
-.bar {
-    height: 12px;
-    border-radius: 6px;
-    background: #e3e6ea;
-    overflow: hidden;
-}
-
-/* Progress bar fill */
-.fill {
-    height: 100%;
-    background: var(--color-primary);
-    width: var(--bar-width);
-}
-
-/* Progress bar when over budget */
-.fill.over {
-    background: var(--color-danger);
-}
-
-/* Text indicating budget exceeded */
-.over-text {
-    color: var(--color-danger);
-}
-
-/* Highlighted numeric values */
-.big {
-    font-size: 1.8rem;
-    font-weight: 700;
-    margin: 8px 0 0;
-}
-
-/* Styling for archived category rows */
-tr.archived {
-    color: var(--color-muted);
-}
-
-/* Styling for inline rename inputs inside table cells */
-td form.inline input {
-    display: inline-block;
-    width: 160px;
-    margin: 0 4px 0 0;
-    min-height: 36px;
-    padding: 4px 8px;
-}
-
-/* Layout and spacing for category filter chips */
-.chips {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin: 16px 0;
-}
-
-/* Styling for individual category filter chips */
-.chip {
-    padding: 8px 16px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 999px;
-    background: #fff;
-    color: var(--color-text);
-    text-decoration: none;
-}
-
-/* Styling for the currently active category filter chip */
-.chip.active {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-    color: #fff;
-}
-
 /* Enable horizontal scrolling when the table exceeds its container width */
 .table-wrap {
     overflow-x: auto;
 }
 
-/* Set the minimum width for category tables before converting them to cards on mobile. */
+/* Empty list: the message, then the one action that makes sense */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+}
+
+.empty-state p {
+    margin: 0;
+}
+
+/* Minimum width of the expense table on wide screens; on small screens it becomes cards */
 .table-cards {
     min-width: 560px;
 }
 
 /* Responsive adjustments for screens up to 600px wide */
 @media (max-width: 600px) {
-    .table-cards { min-width: 0; }
+    .table-cards {
+        min-width: 0;
+    }
+
     .table-cards thead {
-        position: absolute; width: 1px; height: 1px;
-        overflow: hidden; clip: rect(0 0 0 0);
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
     }
-    .table-cards, .table-cards tbody, .table-cards tr, .table-cards td { display: block; }
-    .table-cards tr {
-        background: #fff; border: 1px solid var(--color-border); border-radius: 8px;
-        margin-bottom: 12px; padding: 8px 12px;
-    }
+
+    .table-cards,
+    .table-cards tbody,
+    .table-cards tfoot,
+    .table-cards tr,
     .table-cards td {
-        display: flex; justify-content: space-between; align-items: center;
-        gap: 12px; padding: 8px 0; border-bottom: 0; text-align: right;
+        display: block;
     }
-    .table-cards td::before {
-        content: attr(data-label); flex-shrink: 0;
-        font-size: 0.85rem; color: var(--color-muted); text-align: left;
+
+    /* The table keeps the page background on small screens; the cards carry their own border */
+    .table-cards {
+        background: none;
     }
+
+    /* Reset the wide-table styling; the card look lives on the tbody rows below */
+    .table-cards tr {
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    .table-cards td {
+        padding: 0;
+        border: 0;
+        text-align: left;
+    }
+
+    /* Each expense is a card: name and amount on the first line;
+    date, category, type and the icon actions on the second */
+    .table-cards tbody tr {
+        display: grid;
+        align-items: center;
+        grid-template-columns: auto auto minmax(0, 1fr) max-content;
+        column-gap: var(--space-3);
+        margin-bottom: var(--space-2);
+        padding: 0 var(--space-3);
+        border: 1px solid var(--color-hairline);
+        border-radius: var(--radius-md);
+    }
+
+    /* The header band: name and amount sit on a slightly darker strip */
+    .table-cards tbody tr::before {
+        content: "";
+        grid-column: 1 / -1;
+        grid-row: 1;
+        align-self: stretch;
+        margin-inline: calc(-1 * var(--space-3));
+        background: var(--color-surface);
+        border-bottom: 1px solid var(--color-hairline);
+        border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
+    }
+
+    .table-cards .cell-title {
+        grid-column: 1 / 4;
+        grid-row: 1;
+        font-size: 17px;
+        contain: inline-size;
+        overflow-wrap: anywhere;
+        padding-block: var(--space-3);
+    }
+
+    .table-cards td.num {
+        grid-column: 4;
+        grid-row: 1;
+        text-align: right;
+        white-space: nowrap;
+        font-size: 17px;
+        padding-block: var(--space-3);
+    }
+
+    .table-cards .cell-date {
+        grid-column: 1;
+        grid-row: 2;
+        font-size: 13px;
+        color: var(--color-muted);
+    }
+
+    .table-cards .cell-category,
+    .table-cards .cell-type {
+        font-size: 14px;
+    }
+
+    .table-cards .cell-category {
+        grid-column: 3;
+        grid-row: 2;
+        min-width: 0;
+    }
+
+    .table-cards .cell-category .cell-value {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-width: 0;
+    }
+
+    /* A long category name wraps only if the row has no room left */
+    .table-cards .cell-category .cell-name {
+        overflow-wrap: anywhere;
+        line-height: 1.25;
+    }
+
+    /* On phones the type is only a coloured dot; the word stays for screen readers */
+    .table-cards .type-tag::before {
+        width: 10px;
+        height: 10px;
+    }
+
+    .table-cards .type-tag-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .table-cards .cell-type {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
     .table-cards td.actions {
-        flex-direction: column; align-items: stretch; text-align: left;
+        grid-column: 4;
+        grid-row: 2;
+        width: 0;
+        min-width: 100%;
     }
-    .table-cards td.actions::before { content: none; }
+
+    .table-cards .cell-date,
+    .table-cards .cell-category,
+    .table-cards .cell-type,
+    .table-cards td.actions {
+        padding-block: var(--space-2);
+    }
+
+    /* Total row: the label on the left and the amount on the right, on one line */
+    .table-cards tfoot tr {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: var(--space-3) 0 0;
+    }
+
+    /* The empty cell under Actions only exists to complete the wide table */
+    .table-cards .total-gap {
+        display: none;
+    }
 }
 
 /* Keep emoji inputs consistent in size and alignment. */
@@ -305,22 +432,156 @@ td form.inline input {
     gap: 6px;
 }
 
-/* Place emojis after category names in mobile card layouts. */
-@media (max-width: 600px) {
-    .table-cards .cell-value .emoji { order: 1; }
+/* Dates are ledger figures, quieter than the name */
+.cell-date {
+    color: var(--color-muted);
+    white-space: nowrap;
 }
 
-/* Style the emoji picker dialog. */
+.cell-title {
+    font-weight: 500;
+}
+
+/* Table footer: the count in a quiet label, the total as a larger ledger figure */
+.total-label {
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+.total-amount {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+/* Type tag: a dot and the type name, both in the bucket's text colour */
+.type-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.type-tag::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--type-dot);
+}
+
+/* The dot takes the bright fill colour; the text keeps the darker shade so it stays readable */
+.type-tag-needs {
+    --type-dot: var(--color-needs);
+    color: var(--color-needs);
+}
+
+.type-tag-wants {
+    --type-dot: var(--color-wants);
+    color: var(--color-wants-text);
+}
+
+.type-tag-savings {
+    --type-dot: var(--color-savings);
+    color: var(--color-savings-text);
+}
+
+/* Dialogs (emoji picker and delete confirmation): a bordered box that never exceeds the screen */
 dialog {
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-hairline);
     border-radius: 12px;
     padding: 12px;
     max-width: 95vw;
 }
 
-/* Dim the background when the dialog is open. */
+#emoji-dialog form {
+    margin-top: var(--space-2);
+}
+
+/* Dim the page behind an open dialog */
 dialog::backdrop {
     background: rgba(0, 0, 0, 0.4);
+}
+
+/* Confirmation dialog (Delete). The padding lives on the form, so a click on the
+   dialog itself can only be a click on the backdrop. */
+.confirm-dialog {
+    width: min(420px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+    background: var(--color-paper);
+    color: var(--color-ink);
+}
+
+.confirm-dialog form {
+    padding: var(--space-5);
+}
+
+.confirm-dialog::backdrop {
+    background: rgba(3, 56, 63, 0.4);
+}
+
+.confirm-title {
+    margin: 0 0 var(--space-2);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+}
+
+.confirm-amount {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+}
+
+.confirm-dialog .hint {
+    margin: 0;
+}
+
+.confirm-dialog .form-actions {
+    justify-content: flex-end;
+}
+
+/* Field errors: a warning icon and heavier ink text, no new colour */
+.field-error {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    color: var(--color-ink);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.field-error svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+}
+
+/* The field with the error gets the strong ink outline */
+input[aria-invalid="true"],
+select[aria-invalid="true"] {
+    border-color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+
+/* The amount field has no box: its 2px ink line already marks it */
+.expense-form .amount-input input[aria-invalid="true"] {
+    box-shadow: none;
+}
+
+/* The only place where the danger colour fills a button */
+.danger-fill {
+    background: var(--color-danger);
+    color: var(--color-on-ink);
+}
+
+.danger-fill:hover {
+    background: var(--color-danger);
+    filter: brightness(0.9);
 }
 
 /* Set the emoji picker dimensions while keeping it responsive. */
@@ -329,44 +590,11 @@ emoji-picker {
     height: 380px;
 }
 
-/* Center the month navigation bar with arrows on each side. */
-.month-nav {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    margin: 16px 0;
-}
-
-/* Style the previous/next month arrows as large, touch-friendly buttons. */
-.month-arrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 6px;
-    background: #fff;
-    color: var(--color-text);
-    text-decoration: none;
-    font-size: 1.4rem;
-}
-
-/* Highlight month arrows on hover. */
-.month-arrow:hover {
-    background: #eef1f4;
-}
-
-/* Muted color for hint links */
-.hint-link {
-    color: var(--color-muted);
-}
-
-/* Hint links shown below form fields */
+/* Hint links shown below form fields, in the muted color */
 .hint-link {
     display: inline-block;
     margin-top: 6px;
+    color: var(--color-muted);
     font-size: 0.9rem;
 }
 
@@ -375,140 +603,103 @@ html {
     scrollbar-gutter: stable;
 }
 
-/* Keyboard focus must always be visible */
-a:focus-visible, button:focus-visible, summary:focus-visible,
-input:focus-visible, select:focus-visible {
-    outline: 3px solid #1f5fa8;
-    outline-offset: 2px;
-}
-
 /* Header: full-width bar whose content shares the container of <main> */
 .site-header {
-    background: #fff;
-    border-bottom: 1px solid var(--color-border);
+    background: var(--color-paper);
+    border-bottom: 1px solid var(--color-hairline);
 }
 
-/* Lay out the header content in a centered row */
+/* One row of fixed height: brand, tabs and the add button */
 .header-inner {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 16px;
-    max-width: 1000px;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--space-6);
+    max-width: var(--container);
+    height: var(--header-height);
     margin: 0 auto;
-    padding: 12px 24px;
+    padding: 0 var(--gutter);
 }
 
-/* Brand link with the logo that leads to the home page */
+/* Brand link: the 50/30/20 bar and the wordmark */
 .brand {
     display: inline-flex;
     align-items: center;
-    line-height: 0;
+    gap: var(--space-2);
+    color: var(--color-ink);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
 }
 
 /* Logo image size inside the brand link */
 .brand img {
     display: block;
-    width: 40px;
-    height: 40px;
+    width: 28px;
+    height: 28px;
 }
 
-/* Main navigation and menu links share the same look */
+/* Main navigation: three text tabs */
 .main-nav {
     display: flex;
-    gap: 4px;
+    gap: var(--space-5);
 }
 
-/* Navigation and menu links with a touch-friendly height */
-.main-nav a, .menu-list a {
+/* Tabs fill the header height so the underline can sit on its border */
+.main-nav a {
+    position: relative;
     display: flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0 14px;
-    border-radius: 6px;
-    color: #3d4550;
+    color: var(--color-muted);
     text-decoration: none;
 }
 
-/* Highlight navigation and menu links on hover */
-.main-nav a:hover, .menu-list a:hover {
-    background: #eef1f4;
+/* Inactive tabs darken on hover */
+.main-nav a:hover {
+    color: var(--color-ink);
 }
 
-/* Highlight the link of the current page */
-.main-nav a[aria-current="page"], .menu-list a[aria-current="page"] {
-    background: #e3f0ef;
-    color: var(--color-primary);
+/* The tab of the current page */
+.main-nav a[aria-current="page"] {
+    color: var(--color-ink);
     font-weight: 600;
 }
 
-/* Primary buttons */
-.button.primary {
-    background: var(--color-primary);
-    color: #fff;
+/* Underline of the current tab, drawn over the header's bottom border */
+.main-nav a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    background: var(--color-ink);
 }
 
-/* Pushes the add button and the menu to the right of the header */
+/* Pushes the add button to the right and keeps it at its own height */
 .add-button {
+    align-self: center;
+    gap: 8px;
     margin-left: auto;
 }
 
-/* Menu: a <details> element that works without JavaScript */
-.menu {
-    position: relative;
-}
-
-/* Menu toggle button */
-.menu summary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 6px;
-    background: #fff;
-    font-size: 1.3rem;
-    list-style: none;
-    cursor: pointer;
-}
-
-/* Hide the default disclosure marker in WebKit browsers */
-.menu summary::-webkit-details-marker {
-    display: none;
-}
-
-/* Highlight the menu toggle while the menu is open */
-.menu[open] summary {
-    background: #eef1f4;
-}
-
-/* Dropdown list shown below the menu toggle */
-.menu-list {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 8px);
-    z-index: 10;
-    min-width: 200px;
-    margin: 0;
-    padding: 8px;
-    list-style: none;
-    background: #fff;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-}
-
-/* Small screens: logo, navigation, add button and menu all fit on one row */
+/* Small screens: logo mark only, tighter tabs and an icon-only add button */
 @media (max-width: 600px) {
-    .header-inner {
-        flex-wrap: nowrap;
-        gap: 6px;
-        padding: 10px 16px;
+    :root {
+        --gutter: 16px;
     }
 
-    .main-nav a {
-        padding: 0 10px;
+    .header-inner {
+        gap: var(--space-3);
+    }
+
+    .brand-name {
+        display: none;
+    }
+
+    .main-nav {
+        gap: var(--space-3);
     }
 
     .add-button {
@@ -521,79 +712,231 @@ input:focus-visible, select:focus-visible {
     }
 }
 
-/* Very narrow screens: let the header wrap instead of overflowing */
-@media (max-width: 359px) {
-    .header-inner {
-        flex-wrap: wrap;
-    }
+/* Links: one color, no browser "visited" purple. :where() keeps specificity at zero,
+   so component styles (nav, segmented options, buttons) always win regardless of order. */
+:where(a) {
+    color: var(--color-ink);
+    text-underline-offset: 3px;
 }
 
-/* Links: one color, no browser "visited" purple. :where() keeps specificity at zero,
-   so component styles (nav, chips, buttons) always win regardless of order. */
-:where(a) { color: var(--color-primary); text-underline-offset: 3px; }
-:where(a:visited) { color: var(--color-primary); }
-:where(a:hover) { color: var(--color-primary-dark); }
+:where(a:visited) {
+    color: var(--color-ink);
+}
 
-/* Buttons: one base; <button> is primary by default */
-button, .button {
+:where(a:hover) {
+    color: var(--color-ink-strong);
+}
+
+/* Buttons: one base; <button> and .button are primary by default */
+button,
+.button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    min-height: 44px;
+    gap: var(--space-2);
+    min-height: var(--control-height);
     padding: 0 18px;
-    border: 1px solid var(--color-primary);
-    border-radius: var(--radius);
-    background: var(--color-primary);
-    color: #fff;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--color-ink);
+    color: var(--color-on-ink);
     font: inherit;
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
     cursor: pointer;
 }
 
-/* Darken buttons on hover */
-button:hover, .button:hover {
-    background: var(--color-primary-dark);
-    border-color: var(--color-primary-dark);
+/* Primary hover: a darker ink */
+button:hover,
+.button:hover {
+    background: var(--color-ink-strong);
 }
 
-/* Secondary: neutral actions (Edit, Cancel, Clear, Archive) */
-.secondary {
+/* Ghost: outlined neutral actions (Cancel, Rename, Archive, Restore, Use, Close, the month arrows) */
+.ghost {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    color: var(--color-ink);
+}
+
+/* Ghost hover: a light surface fill */
+.ghost:hover {
     background: var(--color-surface);
-    border-color: var(--color-border-strong);
-    color: var(--color-text);
 }
 
-/* Highlight secondary buttons on hover */
-.secondary:hover {
-    background: #eef1f4;
-    border-color: var(--color-border-strong);
+/* Quiet: actions without an outline (the expense row icons, All months, Clear filters, Cancel) */
+.quiet {
+    background: transparent;
+    color: var(--color-muted);
 }
 
-/* Destructive: only for actions that cannot be undone (Delete) */
-.danger {
-    background: var(--color-surface);
-    border-color: var(--color-danger);
-    color: var(--color-danger);
+/* Quiet hover: a soft fill and ink text */
+.quiet:hover {
+    background: var(--color-hairline-soft);
+    color: var(--color-ink);
 }
 
-/* Tint destructive buttons on hover */
-.danger:hover {
-    background: var(--color-danger-bg);
-    border-color: var(--color-danger);
-}
-
-/* Smaller buttons for table rows; touch screens keep the full 44px target */
+/* Small buttons: 36px on desktop */
 .small {
-    min-height: 36px;
-    padding: 0 12px;
-    font-size: 0.9rem;
+    min-height: var(--control-height-small);
+    padding: 0 var(--space-3);
+    font-size: 14px;
 }
 
-/* Keep small buttons touch-friendly on touch screens */
+/* Touch screens keep the full 44px target */
 @media (pointer: coarse) {
-    .small { min-height: 44px; }
+    .small {
+        min-height: var(--control-height);
+    }
+}
+
+/* Icon buttons: 44px ghost squares with an 18px stroke icon */
+.icon-button {
+    width: var(--control-height);
+    padding: 0;
+}
+
+.icon-button svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Row actions: 36px quiet squares with a 16px stroke icon (Edit, Delete) */
+.row-action {
+    width: var(--control-height-small);
+    min-height: var(--control-height-small);
+    padding: 0;
+}
+
+.row-action svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Touch screens keep the full 44px target */
+@media (pointer: coarse) {
+    .row-action {
+        width: var(--control-height);
+        min-height: var(--control-height);
+    }
+}
+
+/* Month navigation: [‹] month title [›], aligned left */
+.month-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-5) 0 var(--space-4);
+}
+
+/* Month title: centred between the arrows, wide enough that they never move */
+.month-title {
+    min-width: 9.5em;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-align: center;
+}
+
+/* As a button, the title keeps the text look and gets a soft hover */
+.month-title-button {
+    padding: 0 var(--space-3);
+    background: transparent;
+    color: var(--color-ink);
+}
+
+.month-title-button:hover {
+    background: var(--color-hairline-soft);
+}
+
+/* Small chevron that tells the title opens the picker */
+.month-title-button svg {
+    width: 14px;
+    height: 14px;
+    color: var(--color-muted);
+}
+
+/* The picker form wraps the title button and the hidden native field */
+.month-picker {
+    position: relative;
+    display: inline-flex;
+}
+
+/* Small screens: the title takes the space between the arrows, so they sit at the edges */
+@media (max-width: 600px) {
+
+    .month-nav .month-picker,
+    .month-nav>.month-title {
+        flex: 1;
+        justify-content: center;
+    }
+}
+
+/* Expenses month row: arrows and title, then the link to see every month */
+.expenses-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin: var(--space-5) 0 var(--space-4);
+}
+
+.expenses-toolbar .month-nav {
+    margin: 0;
+}
+
+/* "All months" title: left-aligned, no reserved width because there are no arrows */
+.all-months-title {
+    min-width: 0;
+    text-align: left;
+}
+
+/* Count and total of the rows displayed, pushed to the right (ledger figures) */
+.expenses-count {
+    margin: 0 0 0 auto;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+}
+
+.expenses-count strong {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-ink-strong);
+}
+
+/* Small screens: the month row takes the full width, arrows at the edges and the title between them;
+   the count and the link to every month share the next row */
+@media (max-width: 600px) {
+    .expenses-toolbar .month-nav {
+        flex: 1 1 100%;
+    }
+
+    /* "All months" is an action: a small underlined link under the month row.
+    The count and total are information: a centred line under a soft rule, tied to the list below. */
+    .expenses-toolbar>.button {
+        order: 2;
+        flex: 1 1 100%;
+        min-height: var(--control-height-small);
+        padding: 0;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .expenses-toolbar>.button:hover {
+        background: none;
+    }
+
+    .expenses-count {
+        order: 3;
+        flex: 1 1 100%;
+        margin: 0;
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--color-hairline-soft);
+        text-align: center;
+    }
 }
 
 /* Groups of actions */
@@ -606,33 +949,39 @@ button:hover, .button:hover {
 
 /* Space between the form fields and the form actions */
 .form-actions {
-    margin-top: var(--space-3);
+    margin-top: var(--space-4);
 }
 
-/* Inline forms sit next to other actions without extra spacing */
+/* The main action sits at the right end; the DOM keeps it first so Enter submits it */
+.expense-form .form-actions {
+    flex-direction: row-reverse;
+}
+
+/* Inline forms sit next to other actions without extra spacing; controls stay aligned */
 form.inline {
     display: inline-flex;
+    align-items: center;
+    gap: 6px;
     margin: 0;
 }
 
-/* The emoji picker button looks like a secondary button */
+/* Emoji button: a white square with the control outline */
 .emoji-open {
-    min-width: 44px;
-    padding: 8px;
-    background: var(--color-surface);
-    border-color: var(--color-border-strong);
-    color: var(--color-text);
+    min-width: var(--control-height);
+    padding: var(--space-2);
+    background: var(--color-field);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    color: var(--color-ink);
 }
 
-/* Highlight the emoji picker button on hover */
+/* Emoji button hover: a light surface fill */
 .emoji-open:hover {
-    background: #eef1f4;
-    border-color: var(--color-border-strong);
+    background: var(--color-surface);
 }
 
 /* Spacing scale applied to the main page elements */
 h1 {
-    margin: var(--space-4) 0 var(--space-5);
+    margin: var(--space-5) 0 var(--space-6);
     font-size: 1.75rem;
     line-height: 1.2;
 }
@@ -642,68 +991,34 @@ h2 {
     font-size: 1.2rem;
 }
 
-main {
-    padding: var(--space-4);
-}
-
-.card {
-    padding: var(--space-3);
-}
-
-.cards {
-    gap: var(--space-3);
-    margin: var(--space-4) 0;
-}
-
-.row,
-.month-nav {
-    margin-bottom: var(--space-3);
-}
-
 /* Tables are wrapped in .table-wrap, so spacing goes between the wrappers */
-.table-wrap + .table-wrap {
-    margin-top: var(--space-4);
+.table-wrap+.table-wrap {
+    margin-top: var(--space-5);
 }
 
-/* Tighter page padding and full-width row actions on small screens */
+/* Small screens: tighter page padding and the expense row actions as icons */
 @media (max-width: 600px) {
-    main { padding: var(--space-3); }
-
-    /* Row actions share the width of the card equally */
-    .table-cards .actions-group > a,
-    .table-cards .actions-group > form {
-        flex: 1;
+    main {
+        padding-block: var(--space-4);
     }
 
-    .table-cards .actions-group > form button {
-        width: 100%;
+    /* Row actions are icons kept together under the amount, each a full 44px touch target */
+    .table-cards .actions-group {
+        flex-wrap: nowrap;
+        justify-content: center;
+        gap: 0;
     }
-}
 
-/* Row proportions: slightly taller small buttons, slightly tighter rows */
-th, td {
-    padding: 10px 12px;
-    vertical-align: middle;
-}
+    .table-cards .row-action {
+        width: var(--control-height);
+        min-height: var(--control-height);
+        flex-shrink: 0;
+    }
 
-.small {
-    min-height: 40px;
-    padding: 0 14px;
-}
-
-/* Keep controls inside inline forms aligned and the same height as the buttons */
-form.inline {
-    align-items: center;
-    gap: 6px;
-}
-
-td form.inline input {
-    min-height: 40px;
-}
-
-/* The plus icon scales with the text and inherits its color */
-.add-button {
-    gap: 8px;
+    .table-cards .row-action svg {
+        width: 20px;
+        height: 20px;
+    }
 }
 
 .add-button .plus {
@@ -723,6 +1038,7 @@ td form.inline input {
 /* Wide screens: the Actions column shrinks to fit its buttons side by side,
    so the other columns take the leftover width. */
 @media (min-width: 601px) {
+
     th.actions,
     td.actions {
         width: 1%;
@@ -734,32 +1050,43 @@ td form.inline input {
     }
 }
 
-/* Page titles, filter rows and chips are centered */
-h1 {
-    text-align: center;
-}
-
-.row,
-.chips {
-    justify-content: center;
-}
-
-/* Wide screens: list tables get a full grid, a soft header and centered content.
+/* Wide screens: a ledger table. No grid: a heavier rule under the header and a soft rule between rows.
    On small screens the tables become cards, so none of this applies there. */
 @media (min-width: 601px) {
+    .table-cards {
+        background: none;
+    }
+
     .table-cards th,
     .table-cards td {
-        border: 1px solid var(--color-border);
-        text-align: center;
+        padding: var(--space-3);
+        border: 0;
+        border-bottom: 1px solid var(--color-hairline-soft);
+        text-align: left;
     }
 
     .table-cards th {
-        background: #eef1f4;
-        color: var(--color-text);
+        border-bottom-color: var(--color-ink);
+        background: none;
+        color: var(--color-muted);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .table-cards th.num,
+    .table-cards td.num {
+        text-align: right;
     }
 
     .table-cards tbody tr:hover {
-        background: #f6f9f9;
+        background: var(--color-surface-row);
+    }
+
+    /* The last row's rule already closes the table */
+    .table-cards tfoot td {
+        border-bottom: 0;
     }
 }
 
@@ -768,26 +1095,6 @@ h1 {
     display: inline-block;
     width: 1.25em;
     text-align: left;
-}
-
-/* Month picker: sits next to the arrows, opens the native picker from an icon button */
-.month-picker {
-    position: relative;
-    display: inline-flex;
-    margin-left: var(--space-1);
-}
-
-.month-arrow.month-calendar {
-    padding: 0;
-    background: var(--color-surface);
-    border-color: var(--color-border-strong);
-    color: var(--color-text);
-    cursor: pointer;
-}
-
-.month-arrow.month-calendar:hover {
-    background: #eef1f4;
-    border-color: var(--color-border-strong);
 }
 
 /* With JavaScript, the real input is invisible and anchored behind the button */
@@ -805,6 +1112,18 @@ h1 {
     pointer-events: none;
 }
 
+/* On touch screens the real field covers the title, so a tap reaches it directly:
+   iOS Safari only opens the native picker for a tap on the field itself */
+@media (pointer: coarse) {
+    .month-picker.is-enhanced .month-input {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        font-size: 16px; /* Keeps iOS from zooming the page when the field is focused */
+        pointer-events: auto;
+    }
+}
+
 /* One centered toolbar: month navigation on the left, income on the right.
    Items align at the bottom so the arrows sit on the same line as the income field. */
 .summary-toolbar {
@@ -812,38 +1131,27 @@ h1 {
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-end;
-    gap: var(--space-3) var(--space-5);
-    margin: var(--space-4) 0 var(--space-3);
+    gap: var(--space-4) var(--space-6);
+    margin: var(--space-5) 0 var(--space-4);
 }
 
-/* Summary: the month navigation grows to fill the space next to the income form,
-   and the month name becomes a wide box with the same look as the income field */
-.summary-toolbar .month-nav {
-    flex: 1 1 360px;
-    gap: var(--space-2);
-    justify-content: flex-start;
-}
-
-/* The month name is plain text: no border or fill, so it does not look clickable */
-.summary-toolbar .month-nav strong {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0 var(--space-3);
-    font-size: 1.1rem;
-}
-
-.summary-toolbar .income-form {
+.summary-toolbar .income-form,
+.summary-toolbar .income-line {
     flex: 0 0 auto;
 }
 
-/* Medium widths: the two blocks may wrap, so center them instead of pushing to the edges */
-@media (max-width: 900px) {
-    .summary-toolbar {
-        justify-content: center;
-    }
+/* Hint under the income field: its own row, flush right below the form */
+.summary-toolbar .hint {
+    flex: 0 0 100%;
+    margin: calc(-1 * var(--space-2)) 0 0;
+    text-align: right;
+}
+
+/* The income error takes its own row under the form, like the hint */
+.summary-toolbar .field-error {
+    flex: 0 0 100%;
+    justify-content: flex-end;
+    margin: calc(-1 * var(--space-2)) 0 0;
 }
 
 .summary-toolbar .month-nav,
@@ -856,14 +1164,37 @@ h1 {
     .summary-toolbar {
         flex-direction: column;
         align-items: stretch;
+        gap: var(--space-5)
     }
 
-    .summary-toolbar .month-nav {
-        justify-content: center;
+    .summary-toolbar .hint {
+        flex: none;
+        text-align: left;
     }
 
-    .summary-toolbar .month-nav {
-        flex: 0 0 auto;
+    /* The income line goes edge to edge like the month row: label and figure together
+    on the left, the link on the right */
+    .summary-toolbar .income-line {
+        flex-wrap: nowrap;
+    }
+
+    /* "Edit income" is a light underlined link here, not a boxed button */
+    .income-line .button {
+        margin-left: auto;
+        padding: 0 0 0 var(--space-2);
+        box-shadow: none;
+        background: none;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .income-line .button:hover {
+        background: none;
+    }
+
+    .summary-toolbar .field-error {
+        flex: none;
+        justify-content: flex-start;
     }
 }
 
@@ -879,11 +1210,12 @@ h1 {
 
 @media (max-width: 600px) {
     .control-form {
+        flex-wrap: wrap;
         width: 100%;
     }
 
     .control-form .field {
-        flex: 1;
+        flex: 1 1 100%;
     }
 }
 
@@ -900,20 +1232,16 @@ h1 {
     border: 0;
 }
 
-.month-nav {
-    margin-top: var(--space-4);
-}
-
 /* Filters stretch across the same width as the table below */
 .filter-bar {
     justify-content: flex-start;
 }
 
-.filter-bar > div {
+.filter-bar>div {
     flex: 1 1 140px;
 }
 
-.filter-bar > div.grow {
+.filter-bar>div.grow {
     flex: 2 1 200px;
 }
 
@@ -922,8 +1250,384 @@ h1 {
     width: 100%;
 }
 
-/* The hidden attribute must always win, even over rules like "display: inline-flex".
-   Before this, buttons marked hidden were visible when JavaScript did not run. */
+/* Type filter: a segmented control */
+.filter-bar>div.type-field {
+    flex: 0 0 auto;
+}
+
+.field-label {
+    display: block;
+    /* Same gap between label and control that inputs have */
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--color-muted);
+}
+
+.segmented {
+    display: inline-flex;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.segmented-option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0 var(--space-3);
+    min-height: var(--control-height);
+    font-size: 14px;
+    color: var(--color-ink);
+    background: var(--color-field);
+    cursor: pointer;
+}
+
+.segmented-option+.segmented-option {
+    border-left: 1px solid var(--color-hairline);
+}
+
+/* The radio covers the whole option: invisible, but it takes the click and the focus */
+.segmented .segmented-option input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.segmented-option:has(input:checked) {
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+}
+
+.segmented-option:has(input:focus-visible) {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -4px;
+}
+
+.segmented-option:has(input:checked),
+.segmented-option.is-active {
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+}
+
+.segmented-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.segmented-option-needs .segmented-dot {
+    background: var(--color-needs);
+}
+
+.segmented-option-wants .segmented-dot {
+    background: var(--color-wants);
+}
+
+.segmented-option-savings .segmented-dot {
+    background: var(--color-savings);
+}
+
+/* Segmented options that are links (Categories filter) */
+a.segmented-option {
+    text-decoration: none;
+}
+
+.segmented-count {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+}
+
+/* Category list: one group per bucket, each with a heavier rule under its heading */
+.category-group {
+    margin-top: var(--space-6);
+    --bucket-fill: var(--color-needs);
+    --bucket-text: var(--color-needs);
+}
+
+.category-group-wants {
+    --bucket-fill: var(--color-wants);
+    --bucket-text: var(--color-wants-text);
+}
+
+.category-group-savings {
+    --bucket-fill: var(--color-savings);
+    --bucket-text: var(--color-savings-text);
+}
+
+.category-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-ink);
+}
+
+.category-group-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--bucket-text);
+}
+
+.category-group-title::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: var(--bucket-fill);
+}
+
+.category-group-count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+/* Ledger rows: emoji, name, usage and the two actions (Rename, Archive or Restore) */
+.category-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.category-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 56px;
+    border-bottom: 1px solid var(--color-hairline-soft);
+}
+
+.category-emoji {
+    width: 1.25em;
+    text-align: center;
+}
+
+.category-name {
+    flex: 1;
+    font-weight: 500;
+}
+
+.category-state {
+    font-size: 13px;
+    color: var(--color-muted);
+}
+
+.category-uses {
+    min-width: 7em;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-align: right;
+    color: var(--color-muted);
+}
+
+/* Wide screens: the wrapper disappears, so state and usage stay in the row's flex line */
+.category-meta {
+    display: contents;
+}
+
+/* Archived rows: muted text and a faint diagonal hatch (no opacity, so the contrast stays) */
+.category-row.is-archived {
+    color: var(--color-muted);
+    background: repeating-linear-gradient(135deg,
+            transparent 0 6px,
+            var(--color-hairline-soft) 6px 7px);
+}
+
+/* The hatch stays behind the row, not behind its buttons */
+.category-row.is-archived .ghost {
+    background: var(--color-paper);
+}
+
+.category-row.is-archived .ghost:hover {
+    background: var(--color-surface);
+}
+
+/* The row being renamed becomes a form on a soft surface, at the same 56px as the others.
+   The surface extends 12px past the row on both sides, so it does not end at the buttons. */
+.category-row.is-editing {
+    padding: 0;
+    background: var(--color-surface);
+    box-shadow:
+        calc(-1 * var(--space-1)) 0 0 var(--color-surface),
+        var(--space-1) 0 0 var(--color-surface);
+}
+
+.rename-form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+.rename-form input[name="name"] {
+    flex: 1;
+}
+
+.rename-form input,
+.rename-form .emoji-field {
+    margin: 0;
+}
+
+.rename-form .field-error {
+    flex: 0 0 100%;
+    margin: 0;
+}
+
+.rename-form:has(> .field-error) {
+    padding-block: var(--space-2);
+}
+
+/* Categories page: the form on the left, the list on the right */
+.categories-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: start;
+}
+
+.categories-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: var(--space-5) 0 var(--space-2);
+}
+
+.categories-side h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    text-align: left;
+}
+
+.categories-side .hint {
+    margin: 0;
+}
+
+.categories-main {
+    margin-top: var(--space-5);
+}
+
+/* "Add a category": a heavier rule above, then a grid: emoji and name on one line,
+   the bucket across the full width, the buttons at the right */
+.add-category {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-3);
+    row-gap: var(--space-4);
+    align-items: end;
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-ink);
+}
+
+.add-category-title {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+}
+
+/* The two fields become items of the grid itself */
+.add-category-line {
+    display: contents;
+}
+
+/* The form gap is 16px; an error sits closer to its field, like in the expense form */
+.add-category .field-error {
+    grid-column: 1 / -1;
+    margin-top: calc(var(--space-2) - var(--space-4));
+}
+
+/* Same 6px gap between label and control that inputs have */
+.add-category .emoji-field {
+    margin-top: 6px;
+}
+
+.add-category .bucket-field {
+    grid-column: 1 / -1;
+}
+
+.add-category .segmented {
+    display: flex;
+}
+
+.add-category .segmented-option {
+    flex: 1;
+    justify-content: center;
+}
+
+.add-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+}
+
+/* Narrow screens: one column, the add form above the list, in a bordered box */
+@media (max-width: 800px) {
+    .categories-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-5);
+    }
+
+    .add-category {
+        margin-top: var(--space-4);
+        padding: var(--space-4);
+        border: 1px solid var(--color-hairline);
+        border-top-color: var(--color-ink);
+        border-radius: var(--radius-md);
+    }
+
+    .categories-head {
+        margin-bottom: var(--space-4);
+    }
+}
+
+/* Small screens: Type is as wide as the other filters, its options sharing the width;
+   Clear moves to the right */
+@media (max-width: 600px) {
+    .filter-bar>div.type-field {
+        flex: 1 1 100%;
+    }
+
+    .segmented {
+        display: flex;
+    }
+
+    .segmented-option {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .filter-bar>.button {
+        margin-left: auto;
+    }
+}
+
+/* The hidden attribute must always win, even over rules like "display: inline-flex",
+   so buttons marked hidden stay hidden when JavaScript does not run. */
 [hidden] {
     display: none !important;
 }
@@ -936,11 +1640,6 @@ h1 {
     gap: var(--space-2);
 }
 
-/* Same 6px gap between label and control that inputs and selects have */
-.row .emoji-field {
-    margin-top: 6px;
-}
-
 .emoji-choice {
     min-width: 44px;
     padding: 0 10px;
@@ -948,90 +1647,608 @@ h1 {
     line-height: 1;
 }
 
-/* Status cell: the state and its button side by side */
-.status-cell {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-}
-
-/* Small screens: the edit form uses the whole card width */
-@media (max-width: 600px) {
-    .table-cards td.actions form.inline {
-        width: 100%;
-    }
-
-    .table-cards td.actions input[name="name"] {
-        flex: 1;
-        width: auto;
-    }
-}
-
-/* The state is a label (badge); only the button next to it is clickable */
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 2px 10px;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
-.status-badge::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: currentColor;
-}
-
-.status-badge.active {
-    background: #e3f0ee;
-    color: #14554f;
-}
-
-.status-badge.archived {
-    background: #eef1f4;
+/* Small uppercase label above or beside figures */
+.eyebrow {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-transform: uppercase;
     color: var(--color-muted);
 }
 
-.status-cell {
+/* Summary: "Income  1.800,00 €  [Edit income]" on one line, as tall as the month arrows */
+.income-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-3);
+    min-height: var(--control-height);
 }
-/* Flash messages: text plus a close button; success and info fade out on their own */
-.flash {
+
+/* The income figure is set in the ledger face */
+.income-figure {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Ledger figures: DM Mono with tabular numbers */
+.mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Summary hero: what is left to spend, and the bar of where the income went */
+.hero {
+    display: grid;
+    gap: var(--space-5) var(--space-7);
+    margin: var(--space-6) 0;
+}
+
+/* Small screens: the same space above the hero as between the month row and the income line */
+@media (max-width: 600px) {
+    .hero {
+        margin-top: var(--space-5);
+    }
+}
+
+/* Wide screens: the number and the bar side by side */
+@media (min-width: 900px) {
+    .hero {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+    }
+}
+
+.hero .eyebrow {
+    margin: 0;
+}
+
+/* The big number: 52px on phones, 76px from 600px up */
+.figure-hero {
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-mono);
+    font-size: 52px;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 600px) {
+    .figure-hero {
+        font-size: 76px;
+        line-height: 1;
+    }
+}
+
+/* The line under the number */
+.hero-note {
+    margin: var(--space-2) 0 0;
+    color: var(--color-muted);
+}
+
+/* Income bar: one 28px bar split by what each type spent */
+.income-bar {
+    display: flex;
+    gap: 3px;
+    height: 28px;
+    margin-top: var(--space-3);
+}
+
+.segment {
+    flex-grow: var(--w);
+    flex-basis: 0;
+    min-width: 2px;
+    border-radius: var(--radius-sm);
+}
+
+.segment-needs,
+.swatch-needs {
+    background: var(--color-needs);
+}
+
+.segment-wants,
+.swatch-wants {
+    background: var(--color-wants);
+}
+
+.segment-savings,
+.swatch-savings {
+    background: var(--color-savings);
+}
+
+/* What is left: a hatched outline instead of a fill */
+.segment-left,
+.swatch-left {
+    background: repeating-linear-gradient(135deg, var(--color-hairline) 0 2px, transparent 2px 6px);
+    box-shadow: inset 0 0 0 1px var(--color-hairline);
+}
+
+/* Legend under the bar */
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+}
+
+.legend li {
     display: flex;
     align-items: center;
+    gap: var(--space-2);
+}
+
+.swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-sm);
+}
+
+/* Summary buckets: three ledger columns under a hairline, divided by vertical hairlines */
+.buckets {
+    display: grid;
+    margin: var(--space-6) 0;
+    border-top: 1px solid var(--color-hairline);
+}
+
+/* Each bucket sets its colours: bright for the bar, the dark shade for text */
+.bucket-needs {
+    --bucket: var(--color-needs);
+    --bucket-text: var(--color-needs);
+}
+
+.bucket-wants {
+    --bucket: var(--color-wants);
+    --bucket-text: var(--color-wants-text);
+}
+
+.bucket-savings {
+    --bucket: var(--color-savings);
+    --bucket-text: var(--color-savings-text);
+}
+
+/* Stacked on small screens: a hairline between buckets */
+.bucket {
+    padding: var(--space-5) 0;
+}
+
+.bucket+.bucket {
+    border-top: 1px solid var(--color-hairline);
+}
+
+/* From 900px: three columns divided by vertical hairlines */
+@media (min-width: 900px) {
+    .buckets {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .bucket {
+        padding: var(--space-5);
+    }
+
+    .bucket:first-child {
+        padding-left: 0;
+    }
+
+    .bucket:last-child {
+        padding-right: 0;
+    }
+
+    .bucket+.bucket {
+        border-top: 0;
+        border-left: 1px solid var(--color-hairline);
+    }
+}
+
+/* Bucket title on the left, its share of the income on the right */
+.bucket-head {
+    display: flex;
+    align-items: baseline;
     justify-content: space-between;
     gap: var(--space-3);
-    transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-.flash.is-leaving {
-    opacity: 0;
-    transform: translateY(-4px);
+.bucket-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--bucket-text);
 }
 
-.flash-close {
-    min-width: 32px;
-    min-height: 32px;
+.bucket-share {
+    font-size: 13px;
+    color: var(--color-muted);
+}
+
+/* Spent (or saved) in the large ledger figure */
+.figure-lg {
+    margin: var(--space-4) 0 0;
+    font-family: var(--font-mono);
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.bucket-limit,
+.bucket-status {
+    margin: var(--space-1) 0 0;
+    font-size: 14px;
+    color: var(--color-muted);
+}
+
+/* Progress bar: 8px, soft track, bucket-colour fill */
+.bucket-bar {
+    height: 8px;
+    margin-top: var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--color-hairline-soft);
+    overflow: hidden;
+}
+
+.bucket-fill {
+    height: 100%;
+    width: var(--bar-width);
+    background: var(--bucket);
+}
+
+/* Over the limit: the bar is full and striped, with no new colour */
+.bucket-fill.is-over {
+    background: repeating-linear-gradient(135deg, var(--bucket) 0 4px, var(--color-field) 4px 6px);
+}
+
+.bucket-status {
+    margin-top: var(--space-2);
+}
+
+/* Over the limit or the income: a triangle and heavier ink text. Keep after the rules it overrides. */
+.over-note {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-ink);
+    font-weight: 600;
+}
+
+.over-note svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+}
+
+/* Ledger rows: category, dotted leader, amount */
+.ledger {
+    margin: var(--space-5) 0 0;
     padding: 0;
-    border: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-hairline-soft);
+}
+
+.ledger-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-hairline-soft);
+    font-size: 15px;
+}
+
+/* An empty element sits on the baseline, so its bottom border is the dotted leader */
+.ledger-leader {
+    flex: 1;
+    min-width: var(--space-4);
+    border-bottom: 1px dotted var(--color-hairline);
+}
+
+.ledger-row .mono {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Expense form */
+.expense-page {
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.back-link {
+    color: var(--color-muted);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+}
+
+.expense-page h1 {
+    margin: var(--space-4) 0 var(--space-5);
+    text-align: left;
+}
+
+.expense-form {
+    border-top: 1px solid var(--color-ink);
+    padding-top: var(--space-5);
+}
+
+.amount-input {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    border-bottom: 2px solid var(--color-ink);
+}
+
+/* Overrides the global input box: this field has no box, only the bottom line */
+.expense-form .amount-input input {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+    margin-top: 0;
+    padding: var(--space-1) 0 var(--space-2);
+    border: none;
+    border-radius: 0;
     background: none;
-    color: inherit;
-    font-size: 1.3rem;
-    line-height: 1;
+    box-shadow: none;
+    outline: none;
+    font-family: var(--font-mono);
+    font-size: 44px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
 }
 
-.flash-close:hover {
-    background: rgba(0, 0, 0, 0.06);
+.expense-form .amount-input input::placeholder {
+    color: var(--color-hairline);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .flash {
-        transition: none;
+.amount-currency {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    color: var(--color-muted);
+}
+
+.suggestion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-2);
+    font-size: 13px;
+    color: var(--color-muted);
+}
+
+.suggestion strong {
+    color: var(--color-ink);
+    font-weight: 500;
+}
+
+/* display: flex would override the hidden attribute */
+.suggestion[hidden] {
+    display: none;
+}
+
+.manage-categories {
+    margin: var(--space-2) 0 0;
+    font-size: 13px;
+    color: var(--color-muted);
+}
+
+/* Underlined inside its sentence; the margin of the generic hint link is not needed here */
+.manage-categories .hint-link {
+    margin-top: 0;
+    font-size: inherit;
+    text-decoration: underline;
+}
+
+/* Small screens: each bucket is a small grid. Row 1: title and share on the left, figure on the right.
+   Row 2: the bar. Row 3: the status on the left, the limit on the right. */
+@media (max-width: 600px) {
+    .bucket {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        column-gap: var(--space-3);
+    }
+
+    .bucket-head {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: center;
+        justify-content: flex-start;
+        gap: var(--space-2);
+    }
+
+    .bucket .figure-lg {
+        grid-column: 2;
+        grid-row: 1;
+        margin: 0;
+        font-size: 22px;
+    }
+
+    .bucket-bar {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-top: var(--space-3);
+    }
+
+    .bucket-status {
+        grid-column: 1;
+        grid-row: 3;
+        margin-top: var(--space-2);
+    }
+
+    .bucket-limit {
+        grid-column: 2;
+        grid-row: 3;
+        margin-top: var(--space-2);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
+
+    .bucket .ledger {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Small screens: a category row is a grid. The emoji and the actions span two lines;
+   the name sits above its usage. Rename and Archive have fixed columns, so they line up in every row. */
+@media (max-width: 600px) {
+    .category-row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) 4.5rem 4.5rem;
+        column-gap: var(--space-2);
+        row-gap: 0;
+        align-items: center;
+        padding: var(--space-1) 0;
+    }
+
+    .category-emoji {
+        grid-column: 1;
+        grid-row: 1 / 3;
+    }
+
+    .category-name {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: end;
+        line-height: 1.3;
+    }
+
+    .category-meta {
+        display: block;
+        grid-column: 2;
+        grid-row: 2;
+        align-self: start;
+        font-size: 12px;
+        line-height: 1.3;
+    }
+
+    .category-state {
+        margin-right: var(--space-2);
+    }
+
+    .category-uses {
+        min-width: 0;
+        text-align: left;
+    }
+
+    .category-row>.button {
+        grid-column: 3;
+        grid-row: 1 / 3;
+        width: 100%;
+    }
+
+    .category-row>form {
+        grid-column: 4;
+        grid-row: 1 / 3;
+    }
+
+    .category-row>form button {
+        width: 100%;
+    }
+
+    /* Visible button: 36px. The touch area stays 44px, with an invisible extension */
+    .category-row>.button,
+    .category-row>form button {
+        position: relative;
+        min-height: var(--control-height-small);
+    }
+
+    .category-row>.button::after,
+    .category-row>form button::after {
+        content: "";
+        position: absolute;
+        inset: -4px 0;
+    }
+
+    /* The row being renamed keeps its own layout (its form is laid out in the rules below) */
+    .category-row.is-editing {
+        display: block;
+    }
+}
+
+/* Small screens: the rename form has two lines. The emoji and the name come first;
+   Save name and Cancel sit below, on the right. */
+@media (max-width: 600px) {
+    .category-row.is-editing {
+        padding: var(--space-3);
+        box-shadow: none;
+    }
+
+    .rename-form {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        gap: var(--space-2);
+    }
+
+    .rename-form .emoji-field {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .rename-form input[name="name"] {
+        grid-column: 2 / -1;
+        grid-row: 1;
+    }
+
+    .rename-form>button {
+        grid-column: 3;
+        grid-row: 2;
+    }
+
+    .rename-form>.button {
+        grid-column: 4;
+        grid-row: 2;
+    }
+
+    /* With an error, the message takes the second line and the buttons move to the third */
+    .rename-form>.field-error {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .rename-form:has(> .field-error)>button,
+    .rename-form:has(> .field-error)>.button {
+        grid-row: 3;
+    }
+}
+
+/* Small screens: the form buttons are stacked at full width, the main action first */
+@media (max-width: 600px) {
+    .expense-form .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* Very narrow screens (up to 360px, down to 320px): tighter header so nothing is cut off */
+@media (max-width: 360px) {
+    :root {
+        --gutter: 12px;
+    }
+
+    .header-inner {
+        gap: var(--space-2);
+    }
+
+    .main-nav {
+        gap: var(--space-2);
+        font-size: 14px;
+    }
+
+    .month-nav .month-title,
+    .month-nav .month-picker {
+        min-width: 0;
+        font-size: 18px;
     }
 }

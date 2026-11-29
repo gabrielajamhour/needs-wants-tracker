@@ -1,173 +1,142 @@
 {% extends "layout.html" %}
 
 {% block title %}
-    {{ heading }}
+{{ heading }}
 {% endblock %}
 
 {% block content %}
 
-<h1>{{ heading }}</h1>
+{% set errors = errors or {} %}
 
-<form method="post">
+{# The first field with an error gets the focus; without errors, the amount does #}
+{% set first_error = (errors | list | first) if errors else "amount" %}
 
-    <div class="field">
-        <label for="name">Name</label>
-        <input 
-            id="name" 
-            name="name" 
-            type="text" 
-            maxlength="100"
-            value="{{ form.get('name', '') }}" 
-            required
-        >
-        <div id="suggestion" class="hint" hidden aria-live="polite">
-            Suggested category: <strong id="suggestion-label"></strong>
-            <button type="button" id="suggestion-use">Use</button>
+<div class="expense-page">
+
+    <a class="back-link" href="{{ back_url }}">← Back</a>
+
+    <h1>{{ heading }}</h1>
+
+    <form method="post" class="expense-form" novalidate
+        {% if use_draft %} 
+            data-draft="expense-new"
+        {% endif %}
+    >
+
+        <div class="field amount-field">
+            <label for="amount">Amount</label>
+            <div class="amount-input">
+                <input id="amount" name="amount" type="text" inputmode="decimal" value="{{ form.get('amount', '') }}"
+                    placeholder="0,00" autocomplete="off" required
+                    {% if first_error == "amount" %} autofocus{% endif %}
+                    {% if errors.get("amount") %} aria-invalid="true" aria-describedby="amount-error"{% endif %}>
+                <!-- Maintain the value when the form needs to be displayed again following an error -->
+                <span class="amount-currency" aria-hidden="true">€</span>
+            </div>
+            <span class="hint">Use a comma for cents, e.g. 12,50</span>
+            {% if errors.get("amount") %}
+                <p class="field-error" id="amount-error">
+                    {% include "_warning_icon.html" %}
+                    {{ errors["amount"] }}
+                </p>
+            {% endif %}
         </div>
-    </div>
 
-    <div class="field">
-        <label for="amount">Amount (€)</label>
-        <input 
-            id="amount" 
-            name="amount" 
-            type="text" 
-            inputmode="decimal"
-            value="{{ form.get('amount', '') }}" 
-            placeholder="0,00" 
-            required
-        > <!-- Maintain the value when the form needs to be displayed again following an error -->
-        <span class="hint">Use a comma for the cents (e.g.: 12,50).</span>
-    </div>
+        <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" maxlength="{{ MAX_NAME_LENGTH }}" value="{{ form.get('name', '') }}" required
+                {% if first_error == "name" %} autofocus{% endif %}
+                {% if errors.get("name") %} aria-invalid="true" aria-describedby="name-error"{% endif %}>
+            {% if errors.get("name") %}
+                <p class="field-error" id="name-error">
+                    {% include "_warning_icon.html" %}
+                    {{ errors["name"] }}
+                </p>
+            {% endif %}
+            <div id="suggestion" class="suggestion" hidden aria-live="polite"
+                data-suggest-url="{{ url_for('suggest_category') }}">
+                <span>Suggested category:</span>
+                <strong id="suggestion-label"></strong>
+                <button type="button" id="suggestion-use" class="button ghost small"></button>
+            </div>
+        </div>
 
-    <div class="field">
-        <label for="date">Date</label>
-        <input 
-            id="date" 
-            name="date" 
-            type="date" 
-            value="{{ form.get('date', '') }}" 
-            required
-        >
-    </div>
+        <div class="field">
+            <label for="category_id">Category</label>
+            <select id="category_id" name="category_id" required
+                {% if first_error == "category_id" %} autofocus{% endif %}
+                {% if errors.get("category_id") %} aria-invalid="true" aria-describedby="category_id-error"{% endif %}>
 
-    <div class="field">
-        <label for="category_id">Category</label>
-        <select id="category_id" name="category_id" required>
+                <option value="">Choose a category...</option>
 
-            <a id="manage-categories-link" class="hint-link" href="{{ url_for('manage_categories') }}">
-                Can't find the category? Manage categories
-            </a>
-
-            <option value="">Choose...</option>
-
-            {% for type in ["needs", "wants", "savings"] %}
+                {% for type in TYPE_ORDER %}
 
                 <optgroup label="{{ type | capitalize }}">
 
                     {% for c in categories %}
 
-                        {% if c["type"] == type %}
+                    {% if c["type"] == type %}
 
-                            {# The expenses table does not store the category name, but rather the category_id #}
-                            <option value="{{ c['id'] }}"
-                                {% if form.get('category_id') | int == c['id'] %}
-                                    selected
-                                {% endif %}
-                            >
-                                {# Maintain the selected category when the form needs to be displayed again following an error #}
-                                {{ c["emoji"] | capitalize }}
-                                {{ c["name"] | capitalize }}
-                            </option>
+                    {# The expenses table does not store the category name, but rather the category_id #}
+                    <option value="{{ c['id'] }}" {% if form.get('category_id') | int==c['id'] %} selected {% endif %}>
+                        {# Maintain the selected category when the form needs to be displayed again following an error
+                        #}
+                        {{ c["emoji"] }}
+                        {{ c["name"] | capitalize }}
+                    </option>
 
-                        {% endif %}
+                    {% endif %}
 
                     {% endfor %}
 
                 </optgroup>
 
-            {% endfor %}
+                {% endfor %}
 
-        </select>
-    </div>
+            </select>
 
-    <div class="form-actions">
-        <button type="submit">Save</button>
-        <a class="button secondary" href="{{ back_url }}">Cancel</a>
-    </div>
+            {% if errors.get("category_id") %}
+                <p class="field-error" id="category_id-error">
+                    {% include "_warning_icon.html" %}
+                    {{ errors["category_id"] }}
+                </p>
+            {% endif %}
 
-</form>
+            <p class="manage-categories">
+                Missing a category?
+                <a id="manage-categories-link" class="hint-link" href="{{ url_for('manage_categories') }}">
+                    Manage categories
+                </a>
+            </p>
+        </div>
 
-<script>
-    
-    // Used a function to keep the script's variables within the function's scope,
-    // in order to avoid name conflicts with other potential scripts
-    (function () {
+        <div class="field">
+            <label for="date">Date</label>
+            <input id="date" name="date" type="date" value="{{ form.get('date', '') }}" required
+                {% if first_error == "date" %} autofocus{% endif %}
+                {% if errors.get("date") %} aria-invalid="true" aria-describedby="date-error"{% endif %}>
+            {% if errors.get("date") %}
+                <p class="field-error" id="date-error">
+                    {% include "_warning_icon.html" %}
+                    {{ errors["date"] }}
+                </p>
+            {% endif %}
+        </div>
 
-        const nameInput = document.getElementById("name");
-        const select = document.getElementById("category_id");
-        const box = document.getElementById("suggestion");
-        const label = document.getElementById("suggestion-label");
-        const useButton = document.getElementById("suggestion-use");
+        <div class="form-actions">
+            <button type="submit">{% if add_another %}Save expense{% else %}Save changes{% endif %}</button>
+            {% if add_another %}
+                <button type="submit" name="action" value="add_another" class="button ghost">Save and add another</button>
+            {% endif %}
+            <a class="button quiet" href="{{ back_url }}" data-clear-draft>Cancel</a>
+        </div>
 
-        let timer = null; 
-        let current = null; // Stores the category suggestion currently being displayed
+    </form>
 
-        // Hide the suggestion and clear the stored suggestion
-        function hide() {
-            box.hidden = true;
-            current = null;
-        }
+</div>
 
-        async function fetchSuggestion() {
+<script src="{{ url_for('static', filename='category-suggestion.js') }}"></script>
 
-            const name = nameInput.value.trim();
-
-            if (!name) { hide(); return; }
-
-            try {
-                const url = "{{ url_for('suggest_category') }}?name=" + encodeURIComponent(name);
-                const response = await fetch(url); // HTTP response
-
-                if (!response.ok) { hide(); return; }
-
-                const data = await response.json();
-
-                // Ignore the answer if the user kept typing in the meantime
-                if (nameInput.value.trim() !== name) { return; }
-
-                // There is no need to display a button for selecting a category that is already selected
-                if (!data.suggestion || String(data.suggestion.id) === select.value) {
-                    hide();
-                    return;
-                }
-
-                current = data.suggestion;
-                label.textContent = current.emoji + " " + current.name + " (" + current.type + ")";
-                box.hidden = false;
-            } catch (error) {
-                hide();
-            }
-        }
-
-        // Listener to detect when the user types
-        nameInput.addEventListener("input", function () {
-            clearTimeout(timer);
-            timer = setTimeout(fetchSuggestion, 300);  // debounce: wait for a pause in typing
-        });
-
-        // Listener button to execute the function
-        useButton.addEventListener("click", function () {
-            if (current) {
-                select.value = String(current.id);
-                hide();
-            }
-        });
-
-        // Listener to hide the suggestion when the category changes
-        select.addEventListener("change", hide);
-    })();
-
-</script>
+<script src="{{ url_for('static', filename='expense-draft.js') }}"></script>
 
 {% endblock %}

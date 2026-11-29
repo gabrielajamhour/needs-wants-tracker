@@ -5,13 +5,13 @@ CREATE TABLE IF NOT EXISTS categories (
     name        TEXT NOT NULL UNIQUE,
     type        TEXT NOT NULL CHECK (type IN ('needs', 'wants', 'savings')),
     is_active   INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
-    emoji       TEXT NOT NULL DEFAULT '🏷️'
+    emoji       TEXT NOT NULL DEFAULT '🏷️' /* Keep in sync with DEFAULT_EMOJI in helpers.py */
 );
 
 CREATE TABLE IF NOT EXISTS expenses (
     id            INTEGER PRIMARY KEY,
     name          TEXT NOT NULL,
-    amount_cents  INTEGER NOT NULL CHECK (amount_cents > 0), /* Store values ​​in cents to avoid precision issues */ 
+    amount_cents  INTEGER NOT NULL CHECK (amount_cents > 0), /* Store values in cents to avoid precision issues */ 
     date          TEXT NOT NULL
                   CHECK (date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'), /* Check if it matches the standard */ 
     category_id   INTEGER NOT NULL

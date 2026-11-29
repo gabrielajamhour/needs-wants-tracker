@@ -13,94 +13,134 @@
     <div class="summary-toolbar">
         {{ month_nav(month_links, picker_action=url_for('summary')) }}
 
-        <form method="post" class="control-form income-form">
-            <input type="hidden" name="month" value="{{ month }}">
-            <div class="field">
-                <label for="income">Monthly income (€)</label>
-                <input id="income" name="income" type="text" inputmode="decimal"
-                    value="{{ income_value }}" placeholder="0,00">
+        {% if editing %}
+            <form method="post" class="control-form income-form" novalidate>
+                <input type="hidden" name="month" value="{{ month }}">
+                <div class="field">
+                    <label for="income">Monthly income (€)</label>
+                    <input id="income" name="income" type="text" inputmode="decimal"
+                        value="{{ income_value }}" placeholder="0,00" autofocus
+                        {% if income_error %} aria-invalid="true" aria-describedby="income-error"{% endif %}>
+                </div>
+                <button type="submit">Save income</button>
+                <a class="button ghost" href="{{ url_for('summary', month=month) }}">Cancel</a>
+            </form>
+        {% else %}
+            <div class="income-line">
+                <span class="eyebrow">Income</span>
+                <span class="income-figure">{{ (income or 0) | eur }}</span>
+                <a class="button ghost small" href="{{ url_for('summary', month=month, edit='income') }}">
+                    {{ "Edit income" if income is not none else "Add income" }}
+                </a>
             </div>
-            <button type="submit">Save income</button>
-        </form>
+        {% endif %}
+
+        {% if income_error %}
+            <p class="field-error" id="income-error">
+                {% include "_warning_icon.html" %}
+                {{ income_error }}
+            </p>
+        {% endif %}
+
+        {% if suggested_from %}
+            <p class="hint">Filled in from {{ suggested_from | month_label }}. Change it if this month is different.</p>
+        {% elif income is none and not editing %}
+            <p class="hint">Set this month's income to see your limits.</p>
+        {% endif %}
     </div>
 
-    {% if income is none %}
-        <p>Set this month's income to see the limits.</p>
+    {% if income is not none %}
+        <div class="hero">
+            <div class="hero-left">
+                <p class="eyebrow">Left to spend</p>
+                <p class="figure-hero">{{ left | eur }}</p>
+
+                {% if left < 0 %}
+                    <p class="hero-note over-note">
+                        {% include "_warning_icon.html" %}
+                        {{ (-left) | eur }} over this month's income
+                    </p>
+                {% else %}
+                    <p class="hero-note">{{ total_spent | eur }} of {{ income | eur }} used this month</p>
+                {% endif %}
+            </div>
+
+            {% if income_bar %}
+                <div class="hero-right">
+                    <p class="eyebrow">Where the income went</p>
+
+                    <div class="income-bar" role="img" aria-label="{% for part in income_bar %}{{ part.label }}{{ ', ' if not loop.last }}{% endfor %}">
+                        {% for part in income_bar if part.width > 0 %}
+                            <span class="segment segment-{{ part.kind }}" style="--w: {{ '%.2f' | format(part.width) }}"></span>
+                        {% endfor %}
+                    </div>
+
+                    <ul class="legend" aria-hidden="true">
+                        {% for part in income_bar %}
+                            <li><span class="swatch swatch-{{ part.kind }}"></span>{{ part.label }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
     {% endif %}
 
-    <div class="cards">
+    <div class="buckets">
 
         {% for c in cards %}
-        <section class="card">
-            <h2>{{ c.label }} ({{ c.pct }}%)</h2>
-
-            <p>
+        <section class="bucket bucket-{{ c.kind }}">
+            <div class="bucket-head">
+                <h2 class="bucket-title">{{ c.label }}</h2>
                 {% if c.limit is not none %}
-                    {{ 'Limit' if c.is_cap else 'Goal' }} {{ c.limit | eur }} · 
+                    <span class="mono bucket-share">{{ c.pct }}% of income</span>
                 {% endif %}
-                
-                {{ 'Spent' if c.is_cap else 'Saved' }} {{ c.spent | eur }}
-            </p>
+            </div>
+
+            <p class="figure-lg"><span class="sr-only">{{ 'Spent' if c.is_cap else 'Saved' }} </span>{{ c.spent | eur }}</p>
+
+            {% if c.limit is not none %}
+                <p class="bucket-limit">{{ 'Limit' if c.is_cap else 'Goal' }} {{ c.limit | eur }}</p>
+            {% endif %}
 
             {% if c.limit %}
-            
-                <div class="bar" role="img" aria-label="{{ c.used }}% of the limit">
-                    <div class="fill {{ 'over' if c.over }}"
-                        style="--bar-width: {{ [c.used, 100] | min }}%">
-                    </div>
+                <div class="bucket-bar" role="img"
+                    aria-label="{{ c.used }}% of the {{ 'limit' if c.is_cap else 'goal' }}">
+                    <div class="bucket-fill{{ ' is-over' if c.over }}" style="--bar-width: {{ [c.used, 100] | min }}%"></div>
                 </div>
 
                 {% if c.over %}
-                    <p class="over-text">Above the limit in {{ (c.spent - c.limit) | eur }}</p>
+                    <p class="bucket-status over-note">
+                        {% include "_warning_icon.html" %}
+                        {{ (c.spent - c.limit) | eur }} over the limit
+                    </p>
+                {% elif c.is_cap %}
+                    <p class="bucket-status">{{ (c.limit - c.spent) | eur }} left</p>
+                {% elif c.spent >= c.limit %}
+                    <p class="bucket-status">Goal reached</p>
+                {% else %}
+                    <p class="bucket-status">{{ (c.limit - c.spent) | eur }} to reach the goal</p>
                 {% endif %}
-
             {% endif %}
 
+            {% set items = breakdown | selectattr("type", "equalto", c.kind) | list %}
+            {% if items %}
+                <ul class="ledger">
+                    {% for r in items %}
+                    <li class="ledger-row">
+                        <span class="ledger-name"><span aria-hidden="true">{{ r["emoji"] }}</span> {{ r["name"] | capitalize }}</span>
+                        <span class="ledger-leader" aria-hidden="true"></span>
+                        <span class="mono">{{ r["total"] | eur }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
         </section>
         {% endfor %}
 
-        <section class="card card-wide">
-            <h2>Remaining</h2>
-            <p class="big">
-                {% if income is not none %}
-                    {{ (income - total_spent) | eur }}
-                {% else %}
-                    —
-                {% endif %}
-            </p>
-            <p>Total spent: {{ total_spent | eur }}</p>
-        </section>
     </div>
 
-    {% if breakdown %}
-
-        {% for kind in ["needs", "wants", "savings"] %}
-            {% set items = breakdown | selectattr("type", "equalto", kind) | list %}
-            {% if items %}
-            <div class="table-wrap">
-                <table class="type-{{ kind }}">
-                    <thead>
-                        <tr class="type-heading">
-                            <th>{{ kind | capitalize }}</th>
-                            <th class="num">Spent</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for r in items %}
-                        <tr>
-                            <td><span aria-hidden="true">{{ r["emoji"] }}</span> {{ r["name"] | capitalize }}</td>
-                            <td class="num">{{ r["total"] | eur }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% endif %}
-        {% endfor %}
-
-    {% else %}
+    {% if not breakdown %}
         <p>No expenses this month.</p>
-
     {% endif %}
 
     <script src="{{ url_for('static', filename='month-picker.js') }}" defer></script>

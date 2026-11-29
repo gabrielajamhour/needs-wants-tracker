@@ -1,0 +1,189 @@
+{% extends "layout.html" %}
+
+{% from "_month_nav.html" import month_nav %}
+
+{% block title %}
+    Expenses
+{% endblock %}
+
+{% block content %}
+
+    {# Save the current URL #}
+    {% set back = request.full_path.rstrip('?') %}
+
+    <h1 class="sr-only">Expenses</h1>
+
+    <div class="expenses-toolbar">
+        {% if month_links %}
+
+            {{ month_nav(month_links, picker_action=url_for('list_expenses')) }}
+            <a class="button quiet small" href="{{ all_months_url }}">All months</a>
+
+        {% else %}
+
+            <strong class="month-title all-months-title">All months</strong>
+            <a class="button quiet small" href="{{ one_month_url }}">Back to one month</a>
+
+        {% endif %}
+
+        {% if expenses %}
+
+            <p class="expenses-count">
+                {{ expenses | length }} expense{{ "" if expenses | length == 1 else "s" }}
+                · <strong>{{ total | eur }}</strong>
+            </p>
+
+        {% endif %}
+    </div>
+
+    <form method="get" class="row filter-bar">
+
+        {# The month is chosen with the arrows above, so it travels in a hidden field #}
+        <input type="hidden" name="month" value="{{ filters.month or 'all' }}">
+
+        <div class="grow">
+            <label for="q">Search by name</label>
+            <input id="q" name="q" type="search" value="{{ filters.q }}" placeholder="e.g.: market">
+        </div>
+
+        <div>
+            <label for="category_id">Category</label>
+            <select id="category_id" name="category_id">
+                <option value="">All categories</option>
+
+                {% for kind in TYPE_ORDER %}
+                    <optgroup label="{{ kind | capitalize }}">
+
+                        {% for c in categories if c["type"] == kind %}
+                        <option value="{{ c['id'] }}" data-type="{{ kind }}"
+                            {% if filters.category_id == c['id'] %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ c["emoji"] }} {{ c["name"] | capitalize }}{% if not c["is_active"] %} (archived){% endif %}
+                        </option>
+                        {% endfor %}
+
+                    </optgroup>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="type-field">
+            <span class="field-label" id="type-label">Type</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="type-label">
+
+                {% for value in [""] + TYPE_ORDER | list %}
+                    {% set label = value | capitalize or "All" %}
+                    <label class="segmented-option{% if value %} segmented-option-{{ value }}{% endif %}">
+                        <input type="radio" name="type" value="{{ value }}" {% if filters.type == value %}checked{% endif %}>
+                        {% if value %}<span class="segmented-dot" aria-hidden="true"></span>{% endif %}
+                        {{ label }}
+                    </label>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        {# Filters apply on their own with JavaScript; without it this button sends them #}
+        <noscript><button type="submit">Filter</button></noscript>
+        
+        {% if filters.category_id or filters.type or filters.q %}
+            <a class="button quiet small" href="{{ url_for('list_expenses', month=filters.month or 'all') }}">Clear filters</a>
+        {% endif %}
+    </form>
+
+    {% if expenses %}
+
+        <div class="table-wrap">
+            <table class="table-cards" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader">Date</th>
+                        <th role="columnheader">Name</th>
+                        <th role="columnheader">Category</th>
+                        <th role="columnheader">Type</th>
+                        <th role="columnheader" class="num">Amount</th>
+                        <th role="columnheader" class="actions"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody role="rowgroup">
+
+                    {% for e in expenses %}
+                    <tr role="row">
+                        <td role="cell" data-label="Date" class="mono cell-date">{{ e["date"] | date_label(with_year=not filters.month) }}</td>
+                        <td role="cell" data-label="Name" class="cell-title">{{ e["name"] | capitalize }}</td>
+                        <td role="cell" data-label="Category" class="cell-category">
+                            <span class="cell-value">
+                                <span class="emoji" aria-hidden="true">{{ e["emoji"] }}</span>
+                                <span class="cell-name">{{ e["category"] | capitalize }}</span>
+                            </span>
+                        </td>
+                        <td role="cell" data-label="Type" class="cell-type">
+                            <span class="type-tag type-tag-{{ e['type'] }}"><span class="type-tag-label">{{ e["type"] | capitalize }}</span></span>
+                        </td>
+                        <td role="cell" data-label="Amount" class="num">{{ e["amount_cents"] | eur }}</td>
+                        <td role="cell" class="actions">
+                            <div class="actions-group">
+                                <a class="button quiet row-action" href="{{ url_for('edit_expense', expense_id=e['id'], next=back) }}"
+                                    aria-label="Edit {{ e['name'] | capitalize }}">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                        <path d="M4 20l.8-3.7L16.5 4.6a1.9 1.9 0 0 1 2.7 0l.2.2a1.9 1.9 0 0 1 0 2.7L7.7 19.2z M14.5 6.6l2.9 2.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </a>
+                                <form method="post" action="{{ url_for('delete_expense', expense_id=e['id'], next=back) }}"
+                                    class="inline" data-delete-name="{{ e['name'] | capitalize }}" data-delete-amount="{{ e['amount_cents'] | eur }}"
+                                    onsubmit="return confirm('Delete this expense?')">
+                                    <button type="submit" class="quiet row-action" aria-label="Delete {{ e['name'] | capitalize }}">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                            <path d="M4.5 7h15 M9.5 7V4.5h5V7 M6.5 7l.8 12.5h9.4L17.5 7 M10 11v5 M14 11v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+                <tfoot role="rowgroup">
+                    <tr role="row">
+                        <td role="cell" colspan="4" class="total-label">Total of {{ expenses | length }} expense{{ "" if expenses | length == 1 else "s" }}</td>
+                        <td role="cell" class="num total-amount">{{ total | eur }}</td>
+                        <td role="cell" class="total-gap"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-title">
+            <form method="post" id="delete-form">
+                <h2 id="delete-title" class="confirm-title">Delete “<span id="delete-name"></span>”?</h2>
+                <p class="confirm-amount" id="delete-amount"></p>
+                <p class="hint">This cannot be undone.</p>
+                <div class="form-actions">
+                    <button type="button" class="ghost" id="delete-cancel" autofocus>Cancel</button>
+                    <button type="submit" class="danger-fill">Delete expense</button>
+                </div>
+            </form>
+        </dialog>
+
+    {% else %}
+        <div class="empty-state">
+            {% if filters.category_id or filters.type or filters.q %}
+                <p>No expenses match these filters.</p>
+            {% elif filters.month %}
+                <p>No expenses in {{ filters.month | month_label }}.</p>
+            {% else %}
+                <p>No expenses recorded yet.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='month-picker.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='filters.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='delete-dialog.js') }}" defer></script>
+
+{% endblock %}

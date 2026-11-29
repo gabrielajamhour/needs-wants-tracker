@@ -2,6 +2,8 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from db import create_db
+
 ROOT = Path(__file__).parent
 DEFAULT_PATH = ROOT / "instance" / "demo.db"
 
@@ -47,10 +49,10 @@ def create_demo_db(path=DEFAULT_PATH):
     if path.exists():
         path.unlink()
 
+    create_db(path)
+
     conn = sqlite3.connect(path)
     try:
-        conn.executescript((ROOT / "schema.sql").read_text(encoding="utf-8"))
-        conn.executescript((ROOT / "seed.sql").read_text(encoding="utf-8"))
         ids = {
             name.casefold(): cid for cid, name in conn.execute("SELECT id, name FROM categories")
         }

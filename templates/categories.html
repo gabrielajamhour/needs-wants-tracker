@@ -1,151 +1,209 @@
 {% extends "layout.html" %}
 
 {% block title %}
-    Categories
+Categories
 {% endblock %}
 
 {% block content %}
 
+{% macro uses_label(count) -%}
+{%- if count == 0 -%}No expenses
+{%- elif count == 1 -%}1 expense
+{%- else -%}{{ count }} expenses
+{%- endif -%}
+{%- endmacro %}
+
 {% macro emoji_field(field_id, value, label) %}
 
-    <span class="emoji-field">
-        <input
-            id="{{ field_id }}" 
-            class="emoji-input" 
-            name="emoji" 
-            type="text" 
-            size="3"
-            value="{{ value }}" 
-            autocomplete="off" 
-            aria-label="{{ label }}">
-        <button 
-            type="button" 
-            class="emoji-open emoji-choice" 
-            data-for="{{ field_id }}" 
-            hidden
-            aria-label="Change emoji, current: {{ value }}">
-            {{ value }}
-        </button>
-    </span>
+<span class="emoji-field">
+    <input id="{{ field_id }}" class="emoji-input" name="emoji" type="text" size="3" value="{{ value }}"
+        autocomplete="off" aria-label="{{ label }}">
+    <button type="button" class="emoji-open emoji-choice" data-for="{{ field_id }}" hidden
+        aria-label="Change emoji, current: {{ value }}">
+        {{ value }}
+    </button>
+</span>
 
 {% endmacro %}
 
-<h1>Categories</h1>
+{% set errors = errors or {} %}
 
-<form method="post" class="row">
-    <input type="hidden" name="show" value="{{ selected }}">
-    <div>
-        <label for="name">New category</label>
-        <input 
-            id="name" 
-            name="name" 
-            type="text" 
-            maxlength="{{ MAX_CATEGORY_NAME_LENGTH }}" 
-            required
-            placeholder="e.g.: subscriptions" 
-            value="{{ form.name }}">
-    </div>
-    <div>
-        <label for="emoji-new">Emoji</label>
-        {{ emoji_field("emoji-new", form.emoji, "Emoji") }}
-    </div>
-    <div>
-        <label for="type">Type</label>
-        <select id="type" name="type" required>
-            <option value="">Choose...</option>
-            {% for value, label in [("needs", "Needs"), ("wants", "Wants"), ("savings", "Savings")] %}
-            <option value="{{ value }}"{% if form.type == value %} selected{% endif %}>{{ label }}</option>
+<div class="categories-layout">
+
+    <aside class="categories-side">
+
+        <div class="categories-head">
+            <h1>Categories</h1>
+            <button type="button" class="small" id="add-toggle" aria-expanded="false" aria-controls="add-category"
+                hidden>+ Add</button>
+        </div>
+
+        <p class="hint">Each category belongs to one bucket of the<br>50/30/20 split.</p>
+
+        <form method="post" id="add-category" class="add-category" aria-labelledby="add-category-title" novalidate {% if
+            errors %}data-open{% endif %}>
+            <h2 id="add-category-title" class="add-category-title">Add a category</h2>
+            <input type="hidden" name="show" value="{{ selected }}">
+
+            <div class="add-category-line">
+
+                <div>
+                    <label for="emoji-new">Emoji</label>
+                    {{ emoji_field("emoji-new", form.emoji, "Emoji") }}
+                </div>
+                <div class="grow">
+                    <label for="name">Name</label>
+                    <input id="name" name="name" type="text" maxlength="{{ MAX_CATEGORY_NAME_LENGTH }}" required
+                        placeholder="e.g. Subscriptions" value="{{ form.name }}" {% if errors.get("name") %} autofocus
+                        aria-invalid="true" aria-describedby="name-error" {% endif %}>
+                </div>
+            </div>
+
+            {% for field in ["emoji", "name"] %}
+
+            {% if errors.get(field) %}
+            <p class="field-error" id="{{ field }}-error">
+                {% include "_warning_icon.html" %}
+                {{ errors[field] }}
+            </p>
+            {% endif %}
+
             {% endfor %}
-        </select>
-    </div>
 
-    <button type="submit">Add</button>
-</form>
+            <div class="bucket-field">
+                <span class="field-label" id="bucket-label">Bucket</span>
+                <div class="segmented" role="radiogroup" aria-labelledby="bucket-label">
 
-<nav class="chips" aria-label="Filter categories by type">
+                    {% for value in TYPE_ORDER %}
+                    {% set label = value | capitalize %}
+                    <label class="segmented-option segmented-option-{{ value }}">
+                        <input type="radio" name="type" value="{{ value }}" {% if form.type==value or (not form.type and
+                            value=="needs" ) %}checked{% endif %} required>
+                        <span class="segmented-dot" aria-hidden="true"></span>
+                        {{ label }}
+                    </label>
+                    {% endfor %}
 
-    {% for value, label in [("", "All"), ("needs", "Needs"), ("wants", "Wants"), ("savings", "Savings")] %}
+                </div>
 
-    <a href="{{ url_for('manage_categories', show=value or None) }}"
-       class="chip {{ 'active' if selected == value }}"
-        {% if selected == value %}
-            aria-current="page"
-        {% endif %}>
-        {{ label }}
-    </a>
+                {% if errors.get("type") %}
+                <p class="field-error" id="type-error">
+                    {% include "_warning_icon.html" %}
+                    {{ errors["type"] }}
+                </p>
+                {% endif %}
+            </div>
 
-    {% endfor %}
-</nav>
+            <div class="add-actions">
+                <button type="button" class="ghost" data-add-cancel hidden>Cancel</button>
+                <button type="submit">Add category</button>
+            </div>
 
-{% if categories %}
+        </form>
 
-    <div class="table-wrap">
-        <table class="table-cards" role="table">
-            <thead role="rowgroup">
-                <tr role="row">
-                    <th role="columnheader">Name</th>
-                    <th role="columnheader">Type</th>
-                    <th role="columnheader" title="How many expenses use this category">Expenses</th>
-                    <th role="columnheader">Status</th>
-                    <th role="columnheader" class="actions">Edit</th>
-                </tr>
-            </thead>
-            <tbody role="rowgroup">
+    </aside>
 
-                {% for c in categories %}
+    <script src="{{ url_for('static', filename='add-category.js') }}"></script>
 
-                {% set editing = edit and edit.id == c["id"] %}
-                {% set row_name = edit.name if editing else c["name"] | capitalize %}
-                {% set row_emoji = edit.emoji if editing else c["emoji"] %}
+    <div class="categories-main">
 
-                    <tr role="row" class="{{ '' if c['is_active'] else 'archived' }}">
-                        <td role="cell" data-label="Name">
-                            <span class="cell-value">
-                                <span class="emoji" aria-hidden="true">{{ c["emoji"] }}</span>
-                                <span class="cell-name">{{ c["name"] | capitalize }}</span>
-                            </span>
-                        </td>
-                        <td role="cell" data-label="Type">{{ c["type"] | capitalize }}</td>
-                        <td role="cell" data-label="Expenses">{{ c["uses"] }}</td>
+        <nav class="segmented" aria-label="Filter categories by type">
 
-                        <td role="cell" data-label="Status">
-                            <div class="status-cell">
-                                <span class="status-badge {{ 'active' if c['is_active'] else 'archived' }}">{{ "Active" if c["is_active"] else "Archived" }}</span>
-                                <form method="post" action="{{ url_for('toggle_category', category_id=c['id']) }}" class="inline">
-                                    <input type="hidden" name="show" value="{{ selected }}">
-                                    <button type="submit" class="secondary small">{{ "Archive" if c["is_active"] else "Restore" }}</button>
-                                </form>
-                            </div>
-                        </td>
+            {% for value in [""] + TYPE_ORDER | list %}
+                {% set label = value | capitalize or "All" %}
 
-                        <td role="cell" class="actions">
-                            <form method="post" action="{{ url_for('edit_category', category_id=c['id']) }}" class="inline">
-                                <input type="hidden" name="show" value="{{ selected }}">
-                                {{ emoji_field("emoji-" ~ c["id"], row_emoji, "Emoji of " ~ (c["name"] | capitalize)) }}
-                                <input name="name" type="text" maxlength="40" required value="{{ row_name }}"
-                                    aria-label="Name of {{ c['name'] | capitalize }}">
-                                <button type="submit" class="small">Save</button>
-                            </form>
-                        </td>
-                    </tr>
+            <a href="{{ url_for('manage_categories', show=value or None) }}"
+                class="segmented-option{{ ' is-active' if selected == value }}" {% if selected==value %}
+                aria-current="page" {% endif %}>
+                {{ label }} <span class="segmented-count">{{ counts[value] }}</span>
+            </a>
+
+            {% endfor %}
+        </nav>
+
+        {% if groups %}
+
+        {% for group in groups %}
+        <section class="category-group category-group-{{ group.type }}" aria-labelledby="group-{{ group.type }}">
+
+            <header class="category-group-head">
+                <h2 class="category-group-title" id="group-{{ group.type }}">{{ group.type | capitalize }}</h2>
+                <span class="category-group-count">{{ counts[group.type] }} categor{{ "y" if counts[group.type] == 1
+                    else "ies" }}</span>
+            </header>
+
+            <ul class="category-list">
+
+                {% for c in group.categories %}
+
+                {% if edit and edit.id == c["id"] %}
+
+                <li class="category-row is-editing">
+                    <form method="post" action="{{ url_for('edit_category', category_id=c['id']) }}" class="rename-form"
+                        novalidate>
+                        <input type="hidden" name="show" value="{{ selected }}">
+                        {{ emoji_field("emoji-" ~ c["id"], edit.emoji, "Emoji of " ~ (c["name"] | capitalize)) }}
+                        <input name="name" type="text" maxlength="{{ MAX_CATEGORY_NAME_LENGTH }}" required
+                            value="{{ edit.name }}" aria-label="Name of {{ c['name'] | capitalize }}" autofocus {% if
+                            edit.errors and edit.errors.get("name") %} aria-invalid="true"
+                            aria-describedby="rename-name-error" {% endif %}>
+                        <button type="submit" class="small">Save name</button>
+                        <a class="button ghost small" href="{{ url_for('manage_categories', show=selected or None) }}">
+                            Cancel
+                        </a>
+                        {% for field in ["emoji", "name"] %}
+                        {% if edit.errors and edit.errors.get(field) %}
+                        <p class="field-error" id="rename-{{ field }}-error">
+                            {% include "_warning_icon.html" %}
+                            {{ edit.errors[field] }}
+                        </p>
+                        {% endif %}
+                        {% endfor %}
+                    </form>
+                </li>
+
+                {% else %}
+
+                <li class="category-row{{ '' if c['is_active'] else ' is-archived' }}">
+                    <span class="category-emoji" aria-hidden="true">{{ c["emoji"] }}</span>
+                    <span class="category-name">{{ c["name"] | capitalize }}</span>
+                    <span class="category-meta">
+                        {% if not c["is_active"] %}<span class="category-state">Archived</span>{% endif %}
+                        <span class="category-uses">{{ uses_label(c["uses"]) }}</span>
+                    </span>
+                    <a class="button ghost small"
+                        href="{{ url_for('manage_categories', show=selected or None, edit=c['id']) }}">Rename</a>
+                    <form method="post" action="{{ url_for('toggle_category', category_id=c['id']) }}" class="inline">
+                        <input type="hidden" name="show" value="{{ selected }}">
+                        <button type="submit" class="ghost small">{{ "Archive" if c["is_active"] else "Restore"
+                            }}</button>
+                    </form>
+                </li>
+
+                {% endif %}
 
                 {% endfor %}
-            </tbody>
-        </table>
+
+            </ul>
+        </section>
+        {% endfor %}
+
+        {% else %}
+
+        <p>No categories of this type.</p>
+
+        {% endif %}
+
     </div>
 
-{% else %}
-
-    <p>No categories of this type.</p>
-
-{% endif %}
+</div>
 
 <dialog id="emoji-dialog" aria-label="Choose emoji">
     <emoji-picker></emoji-picker>
-    <form method="dialog"><button class="secondary">Close</button></form>
+    <form method="dialog"><button class="ghost small">Close</button></form>
 </dialog>
 
-<script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@1.29.1/index.js"></script>
 <script src="{{ url_for('static', filename='emoji-picker.js') }}"></script>
 
 {% endblock %}

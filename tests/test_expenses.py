@@ -188,3 +188,12 @@ def test_empty_list_messages_depend_on_what_is_empty(client):
 def test_invalid_month_on_the_list_uses_the_remembered_month(client):
     page = client.get("/expenses?month=abc").get_data(as_text=True)
     assert "November 2026" in page
+
+
+def test_saving_a_new_expense_shows_its_month(client, add_expense):
+    """Verify that saving lands on the list of the month the expense belongs to."""
+    response = add_expense(date="2026-09-05")
+    assert response.headers["Location"].endswith("/expenses?month=2026-09")
+
+    page = client.get(response.headers["Location"]).get_data(as_text=True)
+    assert "September 2026" in page

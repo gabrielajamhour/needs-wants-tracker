@@ -361,7 +361,7 @@ def new_expense():
             if request.form.get("action") == "add_another":
                 return redirect(url_for("new_expense", next=origin))
 
-            return redirect(url_for("list_expenses"))
+            return redirect(url_for("list_expenses", month=values[2][:7]))
 
         return render_template(
             "expense_form.html",

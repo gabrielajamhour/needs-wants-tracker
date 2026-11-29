@@ -642,6 +642,18 @@ def test_expense_form_has_a_suggestion_line_with_a_use_button(client):
     assert 'id="suggestion-use" class="button ghost small"' in page
 
 
+@pytest.mark.parametrize("url", ["/expenses/new", "/expenses/{id}/edit"])
+def test_category_suggestion_script_is_a_static_file(client, add_expense, db_rows, url):
+    """Check that the suggestion script is loaded from static/ and gets its URL from the page."""
+    add_expense()
+    url = url.format(id=db_rows("SELECT id FROM expenses")[0]["id"])
+    page = client.get(url).data.decode()
+    assert 'data-suggest-url="/suggest-category"' in page
+    assert page.index("category-suggestion.js") < page.index("expense-draft.js")
+    assert "fetchSuggestion" not in page  # no inline copy left in the template
+    assert client.get("/static/category-suggestion.js").status_code == 200
+
+
 def test_expense_form_manage_link_is_outside_the_select(client):
     page = client.get("/expenses/new").data.decode()
     select = page[page.index("<select") : page.index("</select>")]

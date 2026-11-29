@@ -60,7 +60,7 @@ flask run
 | `init_db.py`, `seed_demo.py` | Create the real database and the demo database. |
 | `templates/` | `layout.html` (header, footer, flash messages), `summary.html`, `expenses.html`, `expense_form.html`, `categories.html`, and small partials for the month navigation and the warning icon. |
 | `static/styles.css` | All the styles, built on the tokens in `DESIGN.md`. |
-| `static/*.js` | Small enhancements, none of them required: month picker, auto-applied filters, delete confirmation dialog, emoji picker, expense draft kept while you visit another page, flash messages that fade, and the show/hide toggle of the add-category form on narrow screens. |
+| `static/*.js` | Small enhancements, none of them required: category suggestion on the expense form, month picker, auto-applied filters, delete confirmation dialog, emoji picker, expense draft kept while you visit another page, flash messages that fade, and the show/hide toggle of the add-category form on narrow screens. |
 | `tests/` | The pytest suite (see Tests). |
 | `DESIGN.md` | The visual design: colours, type, spacing, components and the responsive layout. |
 | `pytest.ini`, `requirements*.txt`, `ruff.toml` | Test, dependency and lint configuration. |

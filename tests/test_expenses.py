@@ -183,3 +183,8 @@ def test_empty_list_messages_depend_on_what_is_empty(client):
 
     page = client.get("/expenses?month=2026-11&q=zzz").get_data(as_text=True)
     assert "No expenses match these filters." in page
+
+
+def test_invalid_month_on_the_list_uses_the_remembered_month(client):
+    page = client.get("/expenses?month=abc").get_data(as_text=True)
+    assert "November 2026" in page

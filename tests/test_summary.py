@@ -3,9 +3,16 @@ def set_income(client, month, income):
     return client.post("/", data={"month": month, "income": income})
 
 
-def test_invalid_month_returns_400(client):
-    """Verify that invalid month values return a 400 response."""
-    assert client.get("/?month=abc").status_code == 400
+def test_invalid_month_in_a_link_falls_back_to_the_remembered_month(client):
+    assert "November 2026" in client.get("/?month=abc").get_data(as_text=True)
+    client.get("/?month=2026-09")
+    assert "September 2026" in client.get("/?month=abc").get_data(as_text=True)
+
+
+def test_saving_income_with_an_invalid_month_returns_400(client, db_rows):
+    response = client.post("/", data={"month": "abc", "income": "1000"})
+    assert response.status_code == 400
+    assert db_rows("SELECT * FROM budgets") == []
 
 
 def test_income_is_saved_and_updated_not_duplicated(client, db_rows):

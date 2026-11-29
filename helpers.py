@@ -1,6 +1,7 @@
 # Helpers: euro and cent conversion, month and date labels, and emoji validation
 
 import re
+from datetime import datetime
 from decimal import (  # Class used for working with decimal numbers with precision
     ROUND_HALF_UP,
     Decimal,
@@ -117,3 +118,11 @@ def format_date(iso_date, with_year=False):
     year, month, day = iso_date.split("-")
     label = f"{day} {MONTH_NAMES[int(month) - 1][:3].capitalize()}"
     return f"{label} {year}" if with_year else label
+
+
+def parse_month(text):
+    """Return text as a normalized 'YYYY-MM' month, or None if it is not a valid month."""
+    try:
+        return datetime.strptime(text, "%Y-%m").strftime("%Y-%m")
+    except (TypeError, ValueError):
+        return None

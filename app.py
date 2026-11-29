@@ -15,6 +15,7 @@ from helpers import (
     eur_to_cents,
     format_date,
     month_label,
+    parse_month,
     shift_month,
 )
 
@@ -249,7 +250,6 @@ def list_expenses():
     """Display expenses with the selected filters and totals."""
     db = get_db()
 
-    current_month = today().strftime("%Y-%m")
     month = request.args.get("month")
     category_id = request.args.get("category_id", type=int)
     category_type = request.args.get("type", "")
@@ -262,10 +262,7 @@ def list_expenses():
     elif month in ("", "all"):
         month = ""
     else:
-        try:
-            month = datetime.strptime(month, "%Y-%m").strftime("%Y-%m")
-        except ValueError:
-            month = current_month
+        month = parse_month(month) or remembered_month()  # A bad value in the URL is ignored
 
     if month:
         session["month"] = month  # Shared with the other pages
@@ -470,14 +467,13 @@ def summary():
 
     # The user can choose which month they wish to view
     # If none is selected, it shows the month chosen last (or the current month)
-    month = request.values.get("month") or remembered_month()
+    requested = request.values.get("month")
+    month = parse_month(requested) if requested else None
 
-    try:
-        month = datetime.strptime(month, "%Y-%m").strftime("%Y-%m")
-        # ensuring that the received month has a valid format
-    except ValueError:
+    if requested and month is None and request.method == "POST":
         abort(400)
 
+    month = month or remembered_month()  # A bad value in a link is ignored
     session["month"] = month
 
     # The income form is hidden until the user asks to edit (link with ?edit=income)

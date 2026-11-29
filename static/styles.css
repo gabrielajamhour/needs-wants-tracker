@@ -1459,10 +1459,14 @@ a.segmented-option {
     background: var(--color-surface);
 }
 
-/* The row being renamed becomes a form on a soft surface, at the same 56px as the others */
+/* The row being renamed becomes a form on a soft surface, at the same 56px as the others.
+   The surface extends 12px past the row on both sides, so it does not end at the buttons. */
 .category-row.is-editing {
-    padding: 0 var(--space-3);
+    padding: 0;
     background: var(--color-surface);
+    box-shadow:
+        calc(-1 * var(--space-1)) 0 0 var(--color-surface),
+        var(--space-1) 0 0 var(--color-surface);
 }
 
 .rename-form {
@@ -2178,6 +2182,7 @@ a.segmented-option {
 @media (max-width: 600px) {
     .category-row.is-editing {
         padding: var(--space-3);
+        box-shadow: none;
     }
 
     .rename-form {

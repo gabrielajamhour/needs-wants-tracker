@@ -172,3 +172,14 @@ def test_list_offers_all_months_and_back_to_one_month(client):
 def test_new_expense_form_defaults_to_today(client):
     """Verify that the new expense form defaults the date to today."""
     assert 'value="2026-11-15"' in client.get("/expenses/new").data.decode()
+
+
+def test_empty_list_messages_depend_on_what_is_empty(client):
+    page = client.get("/expenses?month=all").get_data(as_text=True)
+    assert "No expenses recorded yet." in page
+
+    page = client.get("/expenses?month=2026-01").get_data(as_text=True)
+    assert "No expenses in January 2026." in page
+
+    page = client.get("/expenses?month=2026-11&q=zzz").get_data(as_text=True)
+    assert "No expenses match these filters." in page

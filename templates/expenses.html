@@ -170,17 +170,15 @@
         </dialog>
 
     {% else %}
-        <p>
-            {% if filters.month or filters.category_id or filters.type or filters.q %}
-
-                No expenses found with these filters.
-
+        <div class="empty-state">
+            {% if filters.category_id or filters.type or filters.q %}
+                <p>No expenses match these filters.</p>
+            {% elif filters.month %}
+                <p>No expenses in {{ filters.month | month_label }}.</p>
             {% else %}
-
-                No expenses recorded yet. <a href="{{ url_for('new_expense') }}">Add the first one</a>.
-
+                <p>No expenses recorded yet.</p>
             {% endif %}
-        </p>
+        </div>
     {% endif %}
 
     <script src="{{ url_for('static', filename='month-picker.js') }}" defer></script>

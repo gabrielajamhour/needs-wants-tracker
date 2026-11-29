@@ -235,6 +235,19 @@ select {
     overflow-x: auto;
 }
 
+/* Empty list: the message, then the one action that makes sense */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+}
+
+.empty-state p {
+    margin: 0;
+}
+
 /* Set the minimum width for category tables before converting them to cards on mobile. */
 .table-cards {
     min-width: 560px;

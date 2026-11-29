@@ -188,6 +188,10 @@ Every mono figure also gets `font-variant-numeric: tabular-nums`.
 - Active nav link: `ink`, weight 600, 2px `ink` underline that sits on the header's bottom border. Inactive: `muted`, hover `ink`.
 - Right: primary button "+ New expense". On phones it becomes a 44px icon button with `aria-label="New expense"`.
 
+### Footer
+- One line on every page: "A CS50 project by Gabriela Rego Jamhour", centred on desktop and phones, 13px `muted`, under a 1px `hairline` top line.
+- The page is a column that fills the screen height, so the footer sits at the bottom even on short pages. Its 48px bottom padding gives the last actions room above the edge of a phone.
+
 ### Responsive
 | Width | Changes |
 |---|---|
@@ -241,6 +245,8 @@ Icons are simple 24-unit stroke SVGs (stroke 1.9–2.4, round caps) in `currentC
 ### Month navigation
 `[‹]  October 2026  [›]` — two ghost icon buttons around the `month-title`. On Summary the income sits on the same row at the right: "Income  1.800,00 €  [Edit income]". On Expenses the right side shows "18 expenses · 1.695,49 €" and an "All months" link sits after the arrows (replaces the old Month select).
 
+A month in the URL that is not a valid `YYYY-MM` (for example `?month=abc`) is ignored and the page shows the remembered month. Saving income with an invalid month is rejected with a 400, so a save never lands in a month the person did not choose.
+
 ### Summary: hero
 - Left: eyebrow "LEFT TO SPEND", the figure in `figure-hero`, then "1.695,49 € of 1.800,00 € used this month" in `muted`.
 - Right: eyebrow "WHERE THE INCOME WENT" and the **income bar**: one 28px bar with segments sized by amount spent — Needs, Wants, Savings in their colours, and the remainder as a hatched outline (`hairline` diagonal stripes). Below, a legend: swatch + "Needs 49%" … "Left 6%". The bar has `role="img"` and an `aria-label` with the percentages.
@@ -281,8 +287,10 @@ A full-width line under the header, inside the container: 12px × 16px padding, 
 ### Empty states
 Plain text and one action, no illustration:
 - Summary, no income: "Set this month's income to see your limits." + "Add income" button.
-- Expenses, nothing recorded: "No expenses recorded yet. Add the first one."
-- Expenses, filters with no match: "No expenses found with these filters."
+- The message sits on its own line and the action is a small ghost button under it (aligned left), not a link inside the sentence.
+- Expenses, filters with no match: "No expenses match these filters." + "Clear filters" button.
+- Expenses, a month with nothing in it: "No expenses in January 2026." + "Add expense" button. The month alone is not a filter.
+- Expenses, nothing recorded at all: "No expenses recorded yet." + "Add the first expense" button.
 
 ## Do's and Don'ts
 

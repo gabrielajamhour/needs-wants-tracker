@@ -76,7 +76,7 @@ For each decision I considered another option and picked what is best for a firs
 - **Categories are archived, not deleted.** Past months keep the same totals, and Restore undoes a mistaken click. The database refuses to delete a category that has expenses.
 - **Left to spend counts savings as spent.** Money set aside is no longer available to spend, so the figure matches the bank account when savings leave it.
 - **Savings is a goal, not a cap.** Two buckets limit spending and the third pushes you to save, which is the point of the rule. It never turns red.
-- **The category suggestion is plain SQL, with no AI.** It looks for the exact name, prefers active categories, breaks ties by use and recency, and always asks for confirmation.
+- **The category suggestion is plain SQL, with no AI.** It looks for the exact name, ignores archived categories, breaks ties by use and recency, and always asks for confirmation.
 - **Security basics.** All SQL is parameterized, Jinja escapes output, deleting works only by POST, and the `next` and origin parameters are validated against open redirects.
 - **Progressive enhancement.** Every page works without JavaScript; the scripts only make it nicer. The layout adapts to narrow screens, down to 320px.
 

@@ -166,7 +166,7 @@ Every mono figure also gets `font-variant-numeric: tabular-nums`.
 | `month-title` | Sans | 22 / 500 | "October 2026" between the month arrows |
 | `bucket-title` | Sans | 20 / 600 | "Needs", "Wants", "Savings" (in the bucket's text colour) |
 | `body` | Sans | 15 / 400, line-height 1.5 | Default |
-| `body-sm` | Sans | 14 / 400 | Secondary lines, small buttons |
+| `body-sm` | Sans | 14 / 400 | Secondary lines, small buttons, the explanation sentence under a page title |
 | `label` | Sans | 13 / 400 | Form labels, hints (`muted`) |
 | `eyebrow` | Sans | 12 / 500, uppercase, +0.08em | Table headers, "Left to spend", group headings |
 
@@ -191,11 +191,11 @@ Every mono figure also gets `font-variant-numeric: tabular-nums`.
 ### Responsive
 | Width | Changes |
 |---|---|
-| ≥ 900px | Summary: hero number and income bar side by side; buckets in 3 columns. Categories: form column + list column. |
-| 600–900px | Hero and income bar stack; buckets stay 3 columns if they fit, otherwise stack. Categories form above the list. |
-| < 600px | One column everywhere. Header: logo mark only, three nav tabs, icon "+" button. Expenses become cards (1px `hairline` border, 4px radius, 8px between cards, transparent background): name and amount on the first line; date, category, type and the two row actions on the second, evenly spaced, with the actions centred under the amount. Buttons in forms full width. At ≤ 360px the side padding drops to 12px and the nav and month title shrink; 320px is the narrowest width supported (no horizontal scroll). |
+| ≥ 900px | Summary: hero number and income bar side by side; buckets in 3 columns. Categories (> 800px): form column (340px) + list column. |
+| 600–900px | Hero and income bar stack; buckets stay 3 columns if they fit, otherwise stack. Categories (≤ 800px): the form hides behind a primary "+ Add" button next to the page title and opens as a panel above the list (see Category list). |
+| < 600px | One column everywhere. Header: logo mark only, three nav tabs, icon "+" button. Expenses become cards (1px `hairline` border, 4px radius, 8px between cards, transparent background) in two parts. A **header band** on `surface`, with a 1px `hairline` line under it, holds the name and the amount (16px above and below, so the text breathes). Under it, on the page background, one line holds the type as a **dot**, the date, the category and the two row actions (44px, centred under the amount). The dot comes first so it lines up in every card; its word stays in the markup for screen readers. A long name wraps inside the band without pushing the amount. Buttons in page forms are full width. At ≤ 360px the side padding drops to 12px and the nav and month title shrink; 320px is the narrowest width supported (no horizontal scroll). |
 
-Every tap target is at least 44×44px (row-action icons are 36px on desktop and grow to 44px under `@media (pointer: coarse)`).
+Every tap target is at least 44×44px (row-action icons are 36px on desktop and grow to 44px under `@media (pointer: coarse)`; the outlined Rename / Archive buttons of the category list are drawn 36px tall on phones and keep a 44px touch area).
 
 ## Elevation and depth
 
@@ -220,11 +220,12 @@ No pills. The old rounded "chips" and the "Active" status pill go away.
 
 ### Buttons
 - **Primary** — `ink` fill, `on-ink` text, 44px tall, 18px side padding, 4px radius, weight 500. Hover `ink-strong`. One primary button per area.
-- **Ghost** — transparent, `ink` text, 1px `border` outline (as `box-shadow: inset 0 0 0 1px`). Hover `surface`. For Cancel in dialogs and in the inline rename, Edit income, month arrows. On phones, Edit income is an underlined text link.
-- **Quiet** — transparent, `muted` text, no outline. Hover `hairline-soft` fill and `ink` text. For repeated row actions (Rename, Archive, Restore) and for Cancel on the expense form.
+- **Ghost** — transparent, `ink` text, 1px `border` outline (as `box-shadow: inset 0 0 0 1px`). Hover `surface`. For Cancel in dialogs and in the inline rename, Edit income, month arrows, and the Rename and Archive / Restore buttons of the category list. On phones, Edit income is an underlined text link.
+- **Quiet** — transparent, `muted` text, no outline. Hover `hairline-soft` fill and `ink` text. For Cancel on the expense form and for the icon row actions of the expenses table. Text-only row actions are not used any more: Rename and Archive have an outline so they read as buttons.
 - **Icon button** — ghost, 44×44, 18px stroke icon, `aria-label` required (month arrows, "+" on phones).
-- **Row action** — 36×36 transparent icon button, 16px stroke icon in `muted`, hover `hairline-soft`. Used for Edit (pencil) and Delete (trash) in the expenses table, each with `aria-label="Edit Supermarket"` / `"Delete Supermarket"`. In the phone cards they are 32px wide (44px tall) so the two icons sit close together.
-- Small size: 36px tall, 12px padding, 14px text (44px on coarse pointers).
+- **Row action** — 36×36 transparent icon button, 16px stroke icon in `muted`, hover `hairline-soft`. Used for Edit (pencil) and Delete (trash) in the expenses table, each with `aria-label="Edit Supermarket"` / `"Delete Supermarket"`. In the phone cards they are 44×44 with 20px icons and no gap between them, centred under the amount.
+- Small size: 36px tall, 12px padding, 14px text (44px on coarse pointers). In the category list on phones the small buttons stay 36px tall and 72px wide, and an invisible `::after` extends the touch area 4px up and down to 44px.
+- **Alignment and order.** Page forms (New / Edit expense, Add category) put their buttons at the right end, with the primary **last** (rightmost): the expense form reads "Cancel · Save and add another · Save expense". The markup keeps "Save expense" first so Enter submits it, and CSS reverses the row. On phones the buttons stack at full width with the primary on top. Inline edits (Rename, Edit income) keep the primary on the **left**, next to the input being changed, followed by Cancel. In dialogs Cancel is on the left and the confirming action on the right; the emoji picker's "Close" stays on the left (on the right it would read as a confirmation) and is a small 36px button with 8px above it.
 
 Icons are simple 24-unit stroke SVGs (stroke 1.9–2.4, round caps) in `currentColor`. No emoji as UI icons — emoji appear only as **category emojis**, which are user content.
 
@@ -235,6 +236,7 @@ Icons are simple 24-unit stroke SVGs (stroke 1.9–2.4, round caps) in `currentC
 - **Segmented control** — a row of options inside one 1px `border` outline, 4px radius, `hairline` dividers. Active option: `ink` fill, `on-ink` text. Used for the Type filter (All / Needs / Wants / Savings, each with its dot), the Categories filter (with counts in mono) and the bucket choice when adding a category.
 - **Emoji button** — 44×44 white square with 1px `border`, the category emoji at 20px; opens the emoji picker dialog.
 - **Focus** — every control shows `outline: 3px solid {colors.ink}; outline-offset: 2px` (ink, not a bucket colour, so focus never reads as "Needs") on `:focus-visible`.
+- **Field errors** — an error appears under its field, not in a flash message. The field gets a stronger `ink` border plus a 1px inset ring (`aria-invalid="true"`), and below it a 13px / 600 `ink` message with a 16px warning icon (`.field-error`, linked with `aria-describedby`). The first invalid field takes the focus. The message says what to fix, in English. Forms use `novalidate`, so the browser's own bubbles never replace these messages. The amount field, which has no box, keeps its 2px line.
 
 ### Month navigation
 `[‹]  October 2026  [›]` — two ghost icon buttons around the `month-title`. On Summary the income sits on the same row at the right: "Income  1.800,00 €  [Edit income]". On Expenses the right side shows "18 expenses · 1.695,49 €" and an "All months" link sits after the arrows (replaces the old Month select).
@@ -260,16 +262,17 @@ Three equal columns, divided by vertical `hairline`s, under a `hairline` rule. E
 - Delete always asks for confirmation: a dialog titled “Delete “Supermarket”?”, the amount (49,00 €) on its own line, “This cannot be undone.”, then “Cancel” (ghost) and “Delete expense” (`danger`).
 
 ### Category list
-- Left column: page title, one sentence of explanation, then the "Add a category" form under an `ink` rule: emoji button + name input, the bucket as a segmented control, "Add category" primary button.
+- Left column (340px): page title, one sentence of explanation (`body-sm` 14px, `muted`, with `text-wrap: balance` so a single word is never left alone on the second line), then the "Add a category" form under an `ink` rule. The form title is `bucket-title` (20 / 600, `ink`). The emoji button and the name input share the first line; the bucket segmented control spans the full width of the form, from the emoji button to the end of the name input; "Add category" (primary) sits at the right end below it.
+- **Phones (≤ 800px)**: the form is hidden. A primary small "+ Add" button sits at the right of the page title and opens the form as a panel (1px `hairline` border, `ink` top line, 16px padding) with "Cancel" (ghost) and "Add category" at the right; while the panel is open the "+ Add" button hides, and Cancel returns the focus to it. The panel opens by itself when the server sends back an error. Without JavaScript, and on wide screens, the form is always visible.
 - Right column: the filter segmented control, then one group per bucket. Group heading: bucket swatch + bucket name in `eyebrow` style and bucket text colour + "8 categories" (mono, right), with a 1px `ink` line under it.
-- Each row (56px): emoji · name (500) · "Archived" (if archived) · usage count in mono `muted` ("12 expenses", "No expenses") · quiet "Rename" · quiet "Archive" / "Restore".
+- Each row (56px): emoji · name (500) · "Archived" (if archived) · usage count in mono `muted` ("12 expenses", "No expenses") · "Rename" (ghost small) · "Archive" / "Restore" (ghost small). On phones the two buttons sit in fixed columns, so they line up in every row.
 - **Rename inline**: the row turns into a form on `surface` — emoji button · name input · "Save name" (primary small) · "Cancel" (ghost small). Only one row is in edit mode at a time; the row keeps its height (no layout jump). On phones the form has two lines: emoji and name, then Save name and Cancel.
-- **Archived rows**: `muted` text and a faint diagonal hatch background; no opacity (keeps contrast).
+- **Archived rows**: `muted` text and a faint diagonal hatch background; no opacity (keeps contrast). The ghost buttons of an archived row take the `paper` background, so the hatch stays behind the row and not behind the buttons.
 
 ### Expense form
 - Narrow column, 520px max, centred on the page (as in the mockup).
 - "← Back to expenses" link (`muted`), page title, then the form under an `ink` rule.
-- Order: **Amount** (big) → **Name** (with the category suggestion line: "Suggested category: 🛒 Groceries · Needs [Use]", `aria-live="polite"`) → **Category** (with "Missing a category? Manage categories" *below* the select, never inside it) → **Date** → "Save expense", "Save and add another" (ghost) and "Cancel" (quiet). On phones the three buttons are stacked at full width. The edit form shows "Save changes" and no "Save and add another".
+- Order: **Amount** (big) → **Name** (with the category suggestion line: "Suggested category: 🛒 Groceries · Needs [Use]", `aria-live="polite"`) → **Category** (with "Missing a category? Manage categories" *below* the select, never inside it) → **Date** → "Cancel" (quiet), "Save and add another" (ghost) and "Save expense" (primary) at the right end, primary last. On phones the three buttons are stacked at full width, primary on top. The edit form shows "Save changes" and no "Save and add another".
 - Name, amount, category and date are kept in the browser (`sessionStorage`) when you leave through "Manage categories" or "Back to expenses" and come back.
 
 ### Flash messages
@@ -288,7 +291,8 @@ Plain text and one action, no illustration:
 - Use bucket colours only to say "this is Needs / Wants / Savings", always next to the word.
 - Use the dark text shades (`wants-text`, `savings-text`) for bucket-coloured text.
 - Separate with hairlines and space; put a 1px `ink` rule above the important blocks.
-- Keep one primary (ink) button per area; use quiet buttons for repeated row actions.
+- Keep one primary (ink) button per area. Use outlined (ghost) buttons for text row actions and quiet buttons for repeated icon actions.
+- Put the primary button at the right end of page forms, and on the left, next to the input, in inline edits.
 - Give every icon-only button an `aria-label` that names its object ("Delete Supermarket").
 
 ### Don't

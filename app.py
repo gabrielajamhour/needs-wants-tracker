@@ -242,6 +242,7 @@ def inject_constants():
     return {
         "MAX_CATEGORY_NAME_LENGTH": MAX_CATEGORY_NAME_LENGTH,
         "MAX_NAME_LENGTH": MAX_NAME_LENGTH,
+        "TYPE_ORDER": TYPE_ORDER,
     }
 
 

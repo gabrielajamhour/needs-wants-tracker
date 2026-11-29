@@ -684,3 +684,10 @@ def test_expense_rows_mark_the_category_and_type_cells(client, add_expense):
     page = client.get("/expenses").data.decode()
     assert 'class="cell-category"' in page
     assert 'class="cell-type"' in page
+
+
+def test_every_page_has_a_footer(client):
+    for path in ["/", "/expenses", "/categories", "/expenses/new"]:
+        page = client.get(path).get_data(as_text=True)
+        assert 'class="site-footer"' in page
+        assert "Gabriela Rego Jamhour" in page

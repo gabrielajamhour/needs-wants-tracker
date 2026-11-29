@@ -196,6 +196,7 @@ def test_row_actions_are_labelled_icon_buttons(client, add_expense):
 
 
 def test_clear_filters_link_only_shows_when_a_filter_is_active(client, add_expense):
+    """Check that the Clear filters link appears only when a filter is active."""
     add_expense(date="2026-11-11")
     assert "Clear filters" not in client.get("/expenses").data.decode()
     assert "Clear filters" in client.get("/expenses?type=needs").data.decode()
@@ -224,6 +225,7 @@ def test_stylesheet_defines_the_design_tokens(client):
 
 
 def test_add_button_uses_an_icon_not_a_text_plus(client):
+    """Check that the add button draws its plus sign as an SVG icon, not as text."""
     page = client.get("/expenses").data.decode()
     assert '<svg class="plus"' in page
     assert ">+</span>" not in page
@@ -236,22 +238,26 @@ def test_add_button_uses_an_icon_not_a_text_plus(client):
     ],
 )
 def test_actions_column_header_can_shrink_to_fit(client, add_expense, url, header):
+    """Check that the actions column header has the class that lets it shrink to fit."""
     add_expense(date="2026-11-11")
     page = client.get(url).data.decode()
     assert f'<th role="columnheader" class="actions">{header}</th>' in page
 
 
 def test_stylesheet_shrinks_the_actions_column(client):
+    """Check that the stylesheet makes the actions column only as wide as its buttons."""
     css = client.get("/static/styles.css").data.decode()
     assert "td.actions" in css and "width: 1%" in css
 
 
 def test_stylesheet_keeps_row_actions_on_one_line_on_wide_screens(client):
+    """Check that the stylesheet keeps the row actions on one line on wide screens."""
     css = client.get("/static/styles.css").data.decode()
     assert "td.actions .actions-group" in css
 
 
 def test_list_shows_dates_as_day_and_month(client, add_expense):
+    """Check that a one-month list shows dates as day and month, without the year."""
     add_expense(date="2026-11-11")
     page = client.get("/expenses").data.decode()
     assert "11 Nov" in page
@@ -259,18 +265,21 @@ def test_list_shows_dates_as_day_and_month(client, add_expense):
 
 
 def test_list_shows_the_year_when_all_months_are_listed(client, add_expense):
+    """Check that the list shows the year in dates when all months are listed."""
     add_expense(date="2026-11-11")
     page = client.get("/expenses?month=all").data.decode()
     assert "11 Nov 2026" in page
 
 
 def test_stylesheet_centers_titles_and_draws_the_table_grid(client):
+    """Check that the stylesheet centers titles and draws the grid of the card tables."""
     css = client.get("/static/styles.css").data.decode()
     assert "text-align: center" in css
     assert ".table-cards th," in css
 
 
 def test_month_picker_lives_in_the_month_navigation(client):
+    """Check that the month picker field sits inside the month navigation."""
     page = client.get("/?month=2026-11").data.decode()
     nav = page.split('class="month-nav"')[1].split("</nav>")[0]
     assert 'type="month"' in nav and 'name="month"' in nav
@@ -278,6 +287,7 @@ def test_month_picker_lives_in_the_month_navigation(client):
 
 
 def test_summary_has_no_view_button_and_a_separate_income_form(client):
+    """Check that the summary has no View button and keeps the income in its own form."""
     page = client.get("/?month=2026-11&edit=income").data.decode()
     assert ">View<" not in page
     income = page.split('class="control-form income-form"')[1]
@@ -285,50 +295,59 @@ def test_summary_has_no_view_button_and_a_separate_income_form(client):
 
 
 def test_expense_list_navigation_has_the_month_picker(client):
+    """Check that the expense list has a month picker that submits to the list."""
     page = client.get("/expenses").data.decode()
     assert 'class="month-picker"' in page
     assert 'action="/expenses"' in page
 
 
 def test_month_picker_script_is_served(client):
+    """Check that the month picker script is served."""
     assert client.get("/static/month-picker.js").status_code == 200
 
 
 def test_main_pages_keep_a_hidden_title(client):
+    """Check that the main pages keep an h1 that is hidden but read by screen readers."""
     for url, title in [("/expenses", "Expenses"), ("/?month=2026-11", "Monthly summary")]:
         page = client.get(url).data.decode()
         assert f'<h1 class="sr-only">{title}</h1>' in page
 
 
 def test_summary_toolbar_has_month_navigation_before_income(client):
+    """Check that the summary toolbar shows the month navigation before the income form."""
     page = client.get("/?month=2026-11&edit=income").data.decode()
     assert 'class="summary-toolbar"' in page
     assert page.index('class="month-nav"') < page.index('class="control-form income-form"')
 
 
 def test_filter_form_uses_the_full_width_bar(client):
+    """Check that the expense filters use the full-width filter bar."""
     page = client.get("/expenses").data.decode()  # "/expenses" after the home page change
     assert 'class="row filter-bar"' in page
     assert 'class="grow"' in page
 
 
 def test_summary_is_the_home_page(client):
+    """Check that the home page is the monthly summary."""
     page = client.get("/").data.decode()
     assert "Monthly summary" in page
 
 
 def test_navigation_lists_summary_first(client):
+    """Check that the main navigation lists Summary before Expenses."""
     nav = main_nav(client.get("/").data.decode())
     assert nav.index("Summary") < nav.index("Expenses")
 
 
 def test_old_summary_url_redirects_to_the_home_page(client):
+    """Check that the old /summary URL redirects permanently to the home page."""
     response = client.get("/summary?month=2026-10")
     assert response.status_code == 301
     assert response.headers["Location"] == "/?month=2026-10"
 
 
 def test_emoji_is_one_button_with_a_text_fallback(client):
+    """Check that the emoji field is one button, with a text field when JavaScript is off."""
     page = client.get("/categories").data.decode()
     assert 'class="emoji-field"' in page
     assert 'class="emoji-open emoji-choice"' in page
@@ -336,6 +355,7 @@ def test_emoji_is_one_button_with_a_text_fallback(client):
 
 
 def test_invalid_category_keeps_what_the_user_typed(client):
+    """Check that a rejected new category shows the error and keeps what was typed."""
     response = client.post(
         "/categories", data={"name": "My new thing", "type": "wants", "emoji": "abc"}
     )
@@ -347,6 +367,7 @@ def test_invalid_category_keeps_what_the_user_typed(client):
 
 
 def test_failed_edit_keeps_what_the_user_typed(client, category_id):
+    """Check that a rejected rename shows the error and keeps the name that was typed."""
     cid = category_id("groceries")
     response = client.post(f"/categories/{cid}/edit", data={"name": "housing", "emoji": "🛒"})
     assert response.status_code == 400
@@ -356,11 +377,13 @@ def test_failed_edit_keeps_what_the_user_typed(client, category_id):
 
 
 def test_stylesheet_makes_the_hidden_attribute_win(client):
+    """Check that the stylesheet keeps the hidden attribute stronger than display rules."""
     css = client.get("/static/styles.css").data.decode()
     assert "[hidden]" in css
 
 
 def test_stylesheet_aligns_the_emoji_label_with_the_other_fields(client):
+    """Check that the stylesheet aligns the emoji field with the other add-category fields."""
     css = client.get("/static/styles.css").data.decode()
     assert ".add-category .emoji-field" in css
 
@@ -553,6 +576,7 @@ def test_expenses_type_filter_is_a_segmented_control(client):
 
 
 def test_list_marks_each_expense_with_its_type_tag(client, add_expense):
+    """Check that each expense shows a type tag whose word stays for screen readers."""
     add_expense(date="2026-11-11")
     page = client.get("/expenses").data.decode()
     assert 'class="type-tag type-tag-' in page
@@ -560,6 +584,7 @@ def test_list_marks_each_expense_with_its_type_tag(client, add_expense):
 
 
 def test_list_ends_with_a_total_row(client, add_expense):
+    """Check that the expense table ends with a total row after the expenses."""
     add_expense(date="2026-11-11")
     add_expense(date="2026-11-12")
     page = client.get("/expenses").data.decode()
@@ -568,6 +593,7 @@ def test_list_ends_with_a_total_row(client, add_expense):
 
 
 def test_total_row_uses_the_singular_for_one_expense(client, add_expense):
+    """Check that the total row says expense, not expenses, for a single expense."""
     add_expense(date="2026-11-11")
     page = client.get("/expenses").data.decode()
     assert "Total of 1 expense<" in page
@@ -585,6 +611,7 @@ def test_delete_asks_for_confirmation_in_a_dialog(client, add_expense):
 
 
 def test_expense_form_has_a_back_link(client):
+    """Check that the expense form has a Back link to the expense list by default."""
     page = client.get("/expenses/new").data.decode()
     assert '<a class="back-link" href="/expenses">← Back</a>' in page
 
@@ -631,12 +658,14 @@ def test_add_another_keeps_the_origin(client, category_id):
 
 
 def test_expense_form_amount_field_is_focused_and_has_a_currency_sign(client):
+    """Check that the amount field gets the focus and shows the euro sign."""
     page = client.get("/expenses/new").data.decode()
     assert "autofocus" in page
     assert 'class="amount-currency"' in page
 
 
 def test_expense_form_has_a_suggestion_line_with_a_use_button(client):
+    """Check that the expense form has a hidden suggestion line with a Use button."""
     page = client.get("/expenses/new").data.decode()
     assert 'id="suggestion" class="suggestion" hidden' in page
     assert 'id="suggestion-use" class="button ghost small"' in page
@@ -655,6 +684,7 @@ def test_category_suggestion_script_is_a_static_file(client, add_expense, db_row
 
 
 def test_expense_form_manage_link_is_outside_the_select(client):
+    """Check that the Manage categories link sits after the select, not inside it."""
     page = client.get("/expenses/new").data.decode()
     select = page[page.index("<select") : page.index("</select>")]
     assert "manage-categories-link" not in select
@@ -663,6 +693,7 @@ def test_expense_form_manage_link_is_outside_the_select(client):
 
 
 def test_new_expense_form_keeps_a_draft_but_not_after_an_error(client):
+    """Check that the new expense form keeps a draft, but not when shown again after an error."""
     assert 'data-draft="expense-new"' in client.get("/expenses/new").data.decode()
 
     page = client.post("/expenses/new", data={}).data.decode()
@@ -699,6 +730,7 @@ def test_expense_rows_mark_the_category_and_type_cells(client, add_expense):
 
 
 def test_every_page_has_a_footer(client):
+    """Check that every page shows the footer with the author's name."""
     for path in ["/", "/expenses", "/categories", "/expenses/new"]:
         page = client.get(path).get_data(as_text=True)
         assert 'class="site-footer"' in page

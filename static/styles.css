@@ -215,7 +215,7 @@ select {
     color: var(--color-muted);
 }
 
-/* Form rows; filter rows and chips are centered */
+/* Form rows: fields side by side, aligned at the bottom and centered (used by the expense filters) */
 .row {
     display: flex;
     gap: 12px;
@@ -248,7 +248,7 @@ select {
     margin: 0;
 }
 
-/* Set the minimum width for category tables before converting them to cards on mobile. */
+/* Minimum width of the expense table on wide screens; on small screens it becomes cards */
 .table-cards {
     min-width: 560px;
 }
@@ -484,7 +484,7 @@ select {
     color: var(--color-savings-text);
 }
 
-/* Style the emoji picker dialog. */
+/* Dialogs (emoji picker and delete confirmation): a bordered box that never exceeds the screen */
 dialog {
     border: 1px solid var(--color-hairline);
     border-radius: 12px;
@@ -496,7 +496,7 @@ dialog {
     margin-top: var(--space-2);
 }
 
-/* Dim the background when the dialog is open. */
+/* Dim the page behind an open dialog */
 dialog::backdrop {
     background: rgba(0, 0, 0, 0.4);
 }
@@ -713,7 +713,7 @@ html {
 }
 
 /* Links: one color, no browser "visited" purple. :where() keeps specificity at zero,
-   so component styles (nav, chips, buttons) always win regardless of order. */
+   so component styles (nav, segmented options, buttons) always win regardless of order. */
 :where(a) {
     color: var(--color-ink);
     text-underline-offset: 3px;
@@ -752,7 +752,7 @@ button:hover,
     background: var(--color-ink-strong);
 }
 
-/* Ghost: outlined neutral actions (Cancel, Clear, Edit, Close) */
+/* Ghost: outlined neutral actions (Cancel, Rename, Archive, Restore, Use, Close, the month arrows) */
 .ghost {
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--color-border);
@@ -764,7 +764,7 @@ button:hover,
     background: var(--color-surface);
 }
 
-/* Quiet: repeated row actions without an outline (Archive, Restore) */
+/* Quiet: actions without an outline (the expense row icons, All months, Clear filters, Cancel) */
 .quiet {
     background: transparent;
     color: var(--color-muted);
@@ -996,7 +996,7 @@ h2 {
     margin-top: var(--space-5);
 }
 
-/* Tighter page padding and full-width row actions on small screens */
+/* Small screens: tighter page padding and the expense row actions as icons */
 @media (max-width: 600px) {
     main {
         padding-block: var(--space-4);
@@ -1257,8 +1257,8 @@ h2 {
 
 .field-label {
     display: block;
-    margin-bottom: 6px;
     /* Same gap between label and control that inputs have */
+    margin-bottom: 6px;
     font-size: 13px;
     color: var(--color-muted);
 }
@@ -1399,7 +1399,7 @@ a.segmented-option {
     color: var(--color-muted);
 }
 
-/* Ledger rows: emoji, name, usage and the two quiet actions */
+/* Ledger rows: emoji, name, usage and the two actions (Rename, Archive or Restore) */
 .category-list {
     margin: 0;
     padding: 0;
@@ -1581,7 +1581,7 @@ a.segmented-option {
     gap: var(--space-2);
 }
 
-/* Narrow screens: one column for now (the phone layout comes later) */
+/* Narrow screens: one column, the add form above the list, in a bordered box */
 @media (max-width: 800px) {
     .categories-layout {
         grid-template-columns: minmax(0, 1fr);
@@ -1622,8 +1622,8 @@ a.segmented-option {
     }
 }
 
-/* The hidden attribute must always win, even over rules like "display: inline-flex".
-   Before this, buttons marked hidden were visible when JavaScript did not run. */
+/* The hidden attribute must always win, even over rules like "display: inline-flex",
+   so buttons marked hidden stay hidden when JavaScript does not run. */
 [hidden] {
     display: none !important;
 }
@@ -2038,7 +2038,7 @@ a.segmented-option {
     color: var(--color-muted);
 }
 
-/* Underlined, as in the mockup; the margin of the generic hint link is not needed here */
+/* Underlined inside its sentence; the margin of the generic hint link is not needed here */
 .manage-categories .hint-link {
     margin-top: 0;
     font-size: inherit;
@@ -2167,7 +2167,7 @@ a.segmented-option {
         inset: -4px 0;
     }
 
-    /* The row being renamed keeps its own layout (its form wraps in the next step) */
+    /* The row being renamed keeps its own layout (its form is laid out in the rules below) */
     .category-row.is-editing {
         display: block;
     }
@@ -2226,7 +2226,7 @@ a.segmented-option {
     }
 }
 
-/* Very narrow screens (320 px): tighter header so nothing is cut off */
+/* Very narrow screens (up to 360px, down to 320px): tighter header so nothing is cut off */
 @media (max-width: 360px) {
     :root {
         --gutter: 12px;

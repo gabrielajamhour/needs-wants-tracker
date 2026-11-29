@@ -175,6 +175,7 @@ def test_new_expense_form_defaults_to_today(client):
 
 
 def test_empty_list_messages_depend_on_what_is_empty(client):
+    """Verify that the empty list message says if the app, the month or the filters are empty."""
     page = client.get("/expenses?month=all").get_data(as_text=True)
     assert "No expenses recorded yet." in page
 
@@ -186,6 +187,7 @@ def test_empty_list_messages_depend_on_what_is_empty(client):
 
 
 def test_invalid_month_on_the_list_uses_the_remembered_month(client):
+    """Verify that an invalid month in the list URL falls back to the remembered month."""
     page = client.get("/expenses?month=abc").get_data(as_text=True)
     assert "November 2026" in page
 

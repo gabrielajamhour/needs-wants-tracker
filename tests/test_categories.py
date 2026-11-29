@@ -144,6 +144,7 @@ def test_rename_link_turns_one_row_into_a_form(client, category_id):
 
 
 def test_archived_category_is_marked_and_can_be_restored(client, category_id):
+    """Check that an archived category is marked as archived and offers Restore."""
     cid = category_id("groceries")
     client.post(f"/categories/{cid}/toggle")
     page = client.get("/categories").data.decode()

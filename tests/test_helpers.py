@@ -99,6 +99,7 @@ def test_month_label(month, label):
     ],
 )
 def test_format_date(iso, with_year, label):
+    """Verify that ISO dates become day and month labels, with the year when asked."""
     assert format_date(iso, with_year) == label
 
 
@@ -120,4 +121,5 @@ def test_cents_to_field():
     ],
 )
 def test_parse_month(text, expected):
+    """Verify that only valid YYYY-MM months are accepted and normalized."""
     assert parse_month(text) == expected

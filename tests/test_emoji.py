@@ -114,10 +114,12 @@ def test_edit_with_nothing_changed_reports_no_changes(client, category_id):
     ],
 )
 def test_emojis_from_the_picker_are_accepted(text):
+    """Accept the emoji sequences the picker sends, including newer and keycap emojis."""
     assert emoji_error(text) is None
 
 
 def test_picker_emoji_with_a_redundant_selector_can_create_a_category(client, db_rows):
+    """Create a category with a picker emoji that has a redundant variation selector."""
     emoji = "\U0001f4fa\ufe0f"
     client.post("/categories", data={"name": "tv", "type": "wants", "emoji": emoji})
     assert db_rows("SELECT emoji FROM categories WHERE name = 'tv'")[0]["emoji"] == emoji

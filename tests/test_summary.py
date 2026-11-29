@@ -4,12 +4,14 @@ def set_income(client, month, income):
 
 
 def test_invalid_month_in_a_link_falls_back_to_the_remembered_month(client):
+    """Verify that an invalid month in a summary link falls back to the remembered month."""
     assert "November 2026" in client.get("/?month=abc").get_data(as_text=True)
     client.get("/?month=2026-09")
     assert "September 2026" in client.get("/?month=abc").get_data(as_text=True)
 
 
 def test_saving_income_with_an_invalid_month_returns_400(client, db_rows):
+    """Verify that saving income for an invalid month is rejected and saves nothing."""
     response = client.post("/", data={"month": "abc", "income": "1000"})
     assert response.status_code == 400
     assert db_rows("SELECT * FROM budgets") == []

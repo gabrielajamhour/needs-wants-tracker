@@ -165,7 +165,7 @@ def test_current_page_is_marked_in_the_navigation(client, url, label):
 def test_header_has_the_add_button_and_a_brand_link(client):
     """Check that the header has the add expense button and a brand link to the home page."""
     page = client.get("/expenses").data.decode()
-    assert 'class="button primary add-button" href="/expenses/new"' in page
+    assert 'class="button primary add-button" href="/expenses/new?next=' in page
     assert 'class="brand" href="/"' in page
 
 
@@ -586,7 +586,48 @@ def test_delete_asks_for_confirmation_in_a_dialog(client, add_expense):
 
 def test_expense_form_has_a_back_link(client):
     page = client.get("/expenses/new").data.decode()
-    assert '<a class="back-link" href="/expenses">← Back to expenses</a>' in page
+    assert '<a class="back-link" href="/expenses">← Back</a>' in page
+
+
+def test_new_expense_cancel_returns_to_the_page_it_came_from(client):
+    """Verify that Cancel and the back link follow the page "New expense" was opened from."""
+    page = client.get(
+        "/expenses/new", query_string={"next": "/categories?show=needs"}
+    ).data.decode()
+    assert '<a class="back-link" href="/categories?show=needs">← Back</a>' in page
+    assert 'href="/categories?show=needs" data-clear-draft>Cancel</a>' in page
+
+    summary_page = client.get("/expenses/new", query_string={"next": "/"}).data.decode()
+    assert '<a class="back-link" href="/">← Back</a>' in summary_page
+
+    for bad in ("https://example.com", "//example.com", "/expenses/new"):
+        page = client.get("/expenses/new", query_string={"next": bad}).data.decode()
+        assert '<a class="back-link" href="/expenses">← Back</a>' in page
+
+
+def test_add_button_remembers_the_page_it_is_on(client):
+    """Verify that the header button carries the current page, except on the form itself."""
+    assert "/expenses/new?next=" in client.get("/categories").data.decode()
+    assert "/expenses/new?next=" in client.get("/").data.decode()
+    assert "/expenses/new?next=" not in client.get("/expenses/new").data.decode()
+
+
+def test_add_another_keeps_the_origin(client, category_id):
+    """Verify that "Save and add another" keeps the page Cancel will go back to."""
+    response = client.post(
+        "/expenses/new",
+        query_string={"next": "/categories"},
+        data={
+            "name": "Lidl",
+            "amount": "10,00",
+            "date": "2026-11-12",
+            "category_id": category_id("groceries"),
+            "action": "add_another",
+        },
+    )
+    assert response.status_code == 302
+    assert "next=" in response.headers["Location"]
+    assert "categories" in response.headers["Location"]
 
 
 def test_expense_form_amount_field_is_focused_and_has_a_currency_sign(client):

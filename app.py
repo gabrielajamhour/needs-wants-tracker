@@ -144,6 +144,26 @@ def safe_next(target):
     return target
 
 
+# Pages where "New expense" can be opened from, so "Back" and "Cancel" can return there
+ORIGIN_PAGES = {"/", "/expenses", "/categories"}
+
+
+def safe_origin(target):
+    """Validate the page "New expense" was opened from; anything else goes back to Expenses."""
+
+    default = url_for("list_expenses")
+
+    if not target:
+        return default
+
+    parts = urlsplit(target)
+
+    if parts.scheme or parts.netloc or parts.path not in ORIGIN_PAGES:
+        return default
+
+    return target
+
+
 def category_name_exists(db, name, exclude_id=None):
     """Check whether another category uses this name (case-insensitive)."""
     row = db.execute(
@@ -322,6 +342,9 @@ def new_expense():
 
     categories = get_categories()
 
+    origin = request.args.get("next")  # The page the person came from, if any
+    back_url = safe_origin(origin)
+
     if request.method == "POST":
         values, errors = parse_expense_form(request.form, {c["id"] for c in categories})
 
@@ -336,7 +359,7 @@ def new_expense():
             flash("Expense added.", "success")  # Flask's temporary messaging system
 
             if request.form.get("action") == "add_another":
-                return redirect(url_for("new_expense"))
+                return redirect(url_for("new_expense", next=origin))
 
             return redirect(url_for("list_expenses"))
 
@@ -346,7 +369,7 @@ def new_expense():
             categories=categories,
             form=request.form,
             errors=errors,
-            back_url=url_for("list_expenses"),
+            back_url=back_url,
             add_another=True,
         ), 400
 
@@ -355,7 +378,7 @@ def new_expense():
         heading="New expense",
         categories=categories,
         form={"date": today().isoformat()},
-        back_url=url_for("list_expenses"),
+        back_url=back_url,
         use_draft=True,
         add_another=True,
     )

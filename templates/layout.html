@@ -36,9 +36,9 @@
                     {{ nav_link("Categories", "manage_categories", request.endpoint == "manage_categories") }}
                 </nav>
 
-                {# The add button is hidden on the page it leads to #}
                 {% if request.endpoint != "new_expense" %}
-                    <a class="button primary add-button" href="{{ url_for('new_expense') }}" aria-label="New expense">
+                    {% set origin = request.full_path.rstrip("?") if request.endpoint in ("summary", "list_expenses", "manage_categories") else none %}
+                    <a class="button primary add-button" href="{{ url_for('new_expense', next=origin) }}" aria-label="New expense">
                         <svg class="plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                             <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
                         </svg>

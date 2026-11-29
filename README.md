@@ -1,7 +1,5 @@
 # Needs/Wants Tracker
 
-#### Video Demo: <PASTE THE VIDEO URL HERE>
-
 #### Description:
 
 A small web app to track personal spending against the 50/30/20 rule. Built with Flask, SQLite and Jinja as the final project for CS50.

@@ -616,7 +616,7 @@ def suggest_category():
         SELECT c.id, c.name, c.emoji, c.type
         FROM expenses e
             JOIN categories c ON c.id = e.category_id
-        WHERE lower(e.name) = lower(?)
+        WHERE lower(e.name) = lower(?) AND c.is_active = 1
         GROUP BY c.id
         ORDER BY COUNT(*) DESC, MAX(e.date) DESC
         LIMIT 1

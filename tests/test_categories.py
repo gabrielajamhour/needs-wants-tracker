@@ -162,3 +162,26 @@ def test_category_rows_group_state_and_usage(client):
     """Check that each category row wraps its state and usage for the small screen layout."""
     page = client.get("/categories").data.decode()
     assert 'class="category-meta"' in page
+
+
+def test_suggestion_never_offers_an_archived_category(client, add_expense, category_id):
+    """Verify that the category suggestion skips archived categories."""
+    # Netflix: subscriptions twice, entertainment once
+    add_expense(name="Netflix", date="2026-11-01", category="subscriptions")
+    add_expense(name="Netflix", date="2026-11-02", category="subscriptions")
+    add_expense(name="Netflix", date="2026-11-03", category="entertainment")
+    subscriptions_id = category_id("subscriptions")
+    entertainment_id = category_id("entertainment")
+
+    def suggest():
+        """Return the category suggested for the name Netflix."""
+        response = client.get("/suggest-category", query_string={"name": "Netflix"})
+        return response.get_json()["suggestion"]
+
+    assert suggest()["id"] == subscriptions_id  # the most used, while it is active
+
+    client.post(f"/categories/{subscriptions_id}/toggle")  # archive the most used
+    assert suggest()["id"] == entertainment_id
+
+    client.post(f"/categories/{entertainment_id}/toggle")  # archive the other too
+    assert suggest() is None

@@ -44,7 +44,7 @@
 
         <div class="field">
             <label for="name">Name</label>
-            <input id="name" name="name" type="text" maxlength="100" value="{{ form.get('name', '') }}" required
+            <input id="name" name="name" type="text" maxlength="{{ MAX_NAME_LENGTH }}" value="{{ form.get('name', '') }}" required
                 {% if first_error == "name" %} autofocus{% endif %}
                 {% if errors.get("name") %} aria-invalid="true" aria-describedby="name-error"{% endif %}>
             {% if errors.get("name") %}
@@ -80,7 +80,7 @@
                     <option value="{{ c['id'] }}" {% if form.get('category_id') | int==c['id'] %} selected {% endif %}>
                         {# Maintain the selected category when the form needs to be displayed again following an error
                         #}
-                        {{ c["emoji"] | capitalize }}
+                        {{ c["emoji"] }}
                         {{ c["name"] | capitalize }}
                     </option>
 

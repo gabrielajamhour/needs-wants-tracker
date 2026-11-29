@@ -59,10 +59,10 @@ def get_categories(include_archived=False, keep_id=None):
     params = []
 
     if not include_archived:
-        # Since it is False by default, the 'not' makes it True, and the block executes
+        # Active categories only, plus keep_id even if archived, so editing an expense
+        # can still show its current category; -1 matches no category when there is none to keep
         sql += " WHERE is_active = 1 OR id = ?"
         params.append(keep_id if keep_id is not None else -1)
-    # In practice, it returns only the active categories (id = -1, which acts as an impossible ID)
 
     sql += f""" ORDER BY is_active DESC, 
                 {TYPE_ORDER_SQL.replace("c.type", "type")}, 
@@ -238,7 +238,10 @@ def render_categories(show, form=None, edit=None, errors=None, status=200):
 @app.context_processor
 def inject_constants():
     """Make application constants available to all templates."""
-    return {"MAX_CATEGORY_NAME_LENGTH": MAX_CATEGORY_NAME_LENGTH}
+    return {
+        "MAX_CATEGORY_NAME_LENGTH": MAX_CATEGORY_NAME_LENGTH,
+        "MAX_NAME_LENGTH": MAX_NAME_LENGTH,
+    }
 
 
 @app.route("/expenses")
@@ -553,7 +556,7 @@ def summary():
     # Use COALESCE to substitute NULL values to 0,
     # as a category with no expenses returns NULL when attempting to do the SUM
 
-    # Store the total spent by category type (needs/wants)
+    # Store the total spent by category type (needs, wants and savings)
     spent = {}
 
     for row in category_totals:

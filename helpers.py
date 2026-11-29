@@ -1,4 +1,4 @@
-# Convert monetary values ​​between euros and cents to ensure an user-friendly environment
+# Helpers: euro and cent conversion, month and date labels, and emoji validation
 
 import re
 from decimal import (  # Class used for working with decimal numbers with precision
@@ -105,7 +105,7 @@ def eur_to_cents(text: str) -> int | None:
         return None
 
     return int(
-        (value * 100).quantize(  # To ensure that values ​​are stored with exactly
+        (value * 100).quantize(  # To ensure that values are stored with exactly
             Decimal("1"),
             rounding=ROUND_HALF_UP,  # 2 decimal places for cents
         )

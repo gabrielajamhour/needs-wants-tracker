@@ -75,7 +75,6 @@
                         {% endfor %}
                     </div>
 
-                    {# The bar already has the percentages as its label, so the visible legend is hidden from screen readers #}
                     <ul class="legend" aria-hidden="true">
                         {% for part in income_bar %}
                             <li><span class="swatch swatch-{{ part.kind }}"></span>{{ part.label }}</li>

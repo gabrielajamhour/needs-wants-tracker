@@ -32,10 +32,16 @@
 
     <aside class="categories-side">
 
-        <h1>Categories</h1>
-        <p class="hint">Each category belongs to one bucket of the 50/30/20 split.</p>
+        <div class="categories-head">
+            <h1>Categories</h1>
+            <button type="button" class="small" id="add-toggle"
+                aria-expanded="false" aria-controls="add-category" hidden>+ Add</button>
+        </div>
+        
+        <p class="hint">Each category belongs to one bucket of the<br>50/30/20 split.</p>
 
-        <form method="post" class="add-category" aria-labelledby="add-category-title" novalidate>
+        <form method="post" id="add-category" class="add-category" aria-labelledby="add-category-title" novalidate
+            {% if errors %}data-open{% endif %}>
             <h2 id="add-category-title" class="add-category-title">Add a category</h2>
             <input type="hidden" name="show" value="{{ selected }}">
 
@@ -64,7 +70,7 @@
 
             {% endfor %}
 
-            <div>
+            <div class="bucket-field">
                 <span class="field-label" id="bucket-label">Bucket</span>
                 <div class="segmented" role="radiogroup" aria-labelledby="bucket-label">
 
@@ -87,10 +93,16 @@
                 {% endif %}
             </div>
 
-            <button type="submit">Add category</button>
+            <div class="add-actions">
+                <button type="button" class="ghost" data-add-cancel hidden>Cancel</button>
+                <button type="submit">Add category</button>
+            </div>
+
         </form>
 
     </aside>
+
+    <script src="{{ url_for('static', filename='add-category.js') }}"></script>
 
     <div class="categories-main">
 

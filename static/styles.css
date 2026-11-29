@@ -26,7 +26,7 @@
 
     /* Destructive confirmation only */
     --color-danger: #b42318;
-    
+
     /* Typography */
     --font-text: "Instrument Sans", system-ui, sans-serif;
     --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -59,7 +59,9 @@
 }
 
 /* Apply border-box sizing to all elements and their pseudo-elements */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
@@ -88,7 +90,8 @@ table {
 }
 
 /* Table headers and cells */
-th, td {
+th,
+td {
     text-align: left;
     padding: 10px 12px;
     vertical-align: middle;
@@ -152,7 +155,9 @@ th {
 
 /* No fade for people who ask for less motion */
 @media (prefers-reduced-motion: reduce) {
-    .flash { transition: none; }
+    .flash {
+        transition: none;
+    }
 }
 
 /* Form fields */
@@ -168,7 +173,8 @@ label {
 }
 
 /* Form inputs and dropdowns; they never exceed their container */
-input, select {
+input,
+select {
     display: block;
     width: 100%;
     min-width: 0;
@@ -185,7 +191,7 @@ input, select {
 
 /* Hint text */
 .hint {
-    font-size: 12px;
+    font-size: 14px;
     color: var(--color-muted);
 }
 
@@ -216,18 +222,31 @@ input, select {
 
 /* Responsive adjustments for screens up to 600px wide */
 @media (max-width: 600px) {
-    .table-cards { min-width: 0; }
-    .table-cards thead {
-        position: absolute; width: 1px; height: 1px;
-        overflow: hidden; clip: rect(0 0 0 0);
+    .table-cards {
+        min-width: 0;
     }
-    .table-cards, .table-cards tbody, .table-cards tfoot, .table-cards tr, .table-cards td { display: block; }
+
+    .table-cards thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .table-cards,
+    .table-cards tbody,
+    .table-cards tfoot,
+    .table-cards tr,
+    .table-cards td {
+        display: block;
+    }
 
     /* The table keeps the page background on small screens; the cards carry their own border */
     .table-cards {
         background: none;
     }
-    
+
     /* Reset the wide-table styling; the card look lives on the tbody rows below */
     .table-cards tr {
         padding: 0;
@@ -662,12 +681,22 @@ html {
 
 /* Links: one color, no browser "visited" purple. :where() keeps specificity at zero,
    so component styles (nav, chips, buttons) always win regardless of order. */
-:where(a) { color: var(--color-ink); text-underline-offset: 3px; }
-:where(a:visited) { color: var(--color-ink); }
-:where(a:hover) { color: var(--color-ink-strong); }
+:where(a) {
+    color: var(--color-ink);
+    text-underline-offset: 3px;
+}
+
+:where(a:visited) {
+    color: var(--color-ink);
+}
+
+:where(a:hover) {
+    color: var(--color-ink-strong);
+}
 
 /* Buttons: one base; <button> and .button are primary by default */
-button, .button {
+button,
+.button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -685,7 +714,8 @@ button, .button {
 }
 
 /* Primary hover: a darker ink */
-button:hover, .button:hover {
+button:hover,
+.button:hover {
     background: var(--color-ink-strong);
 }
 
@@ -722,7 +752,9 @@ button:hover, .button:hover {
 
 /* Touch screens keep the full 44px target */
 @media (pointer: coarse) {
-    .small { min-height: var(--control-height); }
+    .small {
+        min-height: var(--control-height);
+    }
 }
 
 /* Icon buttons: 44px ghost squares with an 18px stroke icon */
@@ -800,8 +832,9 @@ button:hover, .button:hover {
 
 /* Small screens: the title takes the space between the arrows, so they sit at the edges */
 @media (max-width: 600px) {
+
     .month-nav .month-picker,
-    .month-nav > .month-title {
+    .month-nav>.month-title {
         flex: 1;
         justify-content: center;
     }
@@ -850,7 +883,7 @@ button:hover, .button:hover {
 
     /* "All months" is an action: a small underlined link under the month row.
     The count and total are information: a centred line under a soft rule, tied to the list below. */
-    .expenses-toolbar > .button {
+    .expenses-toolbar>.button {
         order: 2;
         flex: 1 1 100%;
         min-height: var(--control-height-small);
@@ -859,7 +892,7 @@ button:hover, .button:hover {
         text-underline-offset: 3px;
     }
 
-    .expenses-toolbar > .button:hover {
+    .expenses-toolbar>.button:hover {
         background: none;
     }
 
@@ -926,13 +959,15 @@ h2 {
 }
 
 /* Tables are wrapped in .table-wrap, so spacing goes between the wrappers */
-.table-wrap + .table-wrap {
+.table-wrap+.table-wrap {
     margin-top: var(--space-5);
 }
 
 /* Tighter page padding and full-width row actions on small screens */
 @media (max-width: 600px) {
-    main { padding-block: var(--space-4); }
+    main {
+        padding-block: var(--space-4);
+    }
 
     /* Row actions are icons kept together under the amount, each a full 44px touch target */
     .table-cards .actions-group {
@@ -970,6 +1005,7 @@ h2 {
 /* Wide screens: the Actions column shrinks to fit its buttons side by side,
    so the other columns take the leftover width. */
 @media (min-width: 601px) {
+
     th.actions,
     td.actions {
         width: 1%;
@@ -1085,7 +1121,7 @@ h2 {
         align-items: stretch;
         gap: var(--space-5)
     }
-    
+
     .summary-toolbar .hint {
         flex: none;
         text-align: left;
@@ -1156,11 +1192,11 @@ h2 {
     justify-content: flex-start;
 }
 
-.filter-bar > div {
+.filter-bar>div {
     flex: 1 1 140px;
 }
 
-.filter-bar > div.grow {
+.filter-bar>div.grow {
     flex: 2 1 200px;
 }
 
@@ -1170,13 +1206,14 @@ h2 {
 }
 
 /* Type filter: a segmented control */
-.filter-bar > div.type-field {
+.filter-bar>div.type-field {
     flex: 0 0 auto;
 }
 
 .field-label {
     display: block;
-    margin-bottom: 6px; /* Same gap between label and control that inputs have */
+    margin-bottom: 6px;
+    /* Same gap between label and control that inputs have */
     font-size: 13px;
     color: var(--color-muted);
 }
@@ -1202,7 +1239,7 @@ h2 {
     cursor: pointer;
 }
 
-.segmented-option + .segmented-option {
+.segmented-option+.segmented-option {
     border-left: 1px solid var(--color-hairline);
 }
 
@@ -1241,9 +1278,17 @@ h2 {
     border-radius: 50%;
 }
 
-.segmented-option-needs .segmented-dot { background: var(--color-needs); }
-.segmented-option-wants .segmented-dot { background: var(--color-wants); }
-.segmented-option-savings .segmented-dot { background: var(--color-savings); }
+.segmented-option-needs .segmented-dot {
+    background: var(--color-needs);
+}
+
+.segmented-option-wants .segmented-dot {
+    background: var(--color-wants);
+}
+
+.segmented-option-savings .segmented-dot {
+    background: var(--color-savings);
+}
 
 /* Segmented options that are links (Categories filter) */
 a.segmented-option {
@@ -1355,11 +1400,9 @@ a.segmented-option {
 /* Archived rows: muted text and a faint diagonal hatch (no opacity, so the contrast stays) */
 .category-row.is-archived {
     color: var(--color-muted);
-    background: repeating-linear-gradient(
-        135deg,
-        transparent 0 6px,
-        var(--color-hairline-soft) 6px 7px
-    );
+    background: repeating-linear-gradient(135deg,
+            transparent 0 6px,
+            var(--color-hairline-soft) 6px 7px);
 }
 
 /* The row being renamed becomes a form on a soft surface, at the same 56px as the others */
@@ -1397,13 +1440,21 @@ a.segmented-option {
 /* Categories page: the form on the left, the list on the right */
 .categories-layout {
     display: grid;
-    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
     gap: var(--space-7);
     align-items: start;
 }
 
-.categories-side h1 {
+.categories-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
     margin: var(--space-5) 0 var(--space-2);
+}
+
+.categories-side h1 {
+    margin: 0;
     font-size: 30px;
     font-weight: 500;
     letter-spacing: -0.03em;
@@ -1418,34 +1469,36 @@ a.segmented-option {
     margin-top: var(--space-5);
 }
 
-/* "Add a category": a heavier rule above, then the fields stacked */
+/* "Add a category": a heavier rule above, then a grid: emoji and name on one line,
+   the bucket across the full width, the buttons at the right */
 .add-category {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-3);
+    row-gap: var(--space-4);
+    align-items: end;
     margin-top: var(--space-5);
     padding-top: var(--space-5);
     border-top: 1px solid var(--color-ink);
 }
 
 .add-category-title {
+    grid-column: 1 / -1;
     margin: 0;
-    font-size: 15px;
+    font-size: 20px;
     font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
 }
 
+/* The two fields become items of the grid itself */
 .add-category-line {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--space-3);
-}
-
-.add-category-line .grow {
-    flex: 1;
+    display: contents;
 }
 
 /* The form gap is 16px; an error sits closer to its field, like in the expense form */
 .add-category .field-error {
+    grid-column: 1 / -1;
     margin-top: calc(var(--space-2) - var(--space-4));
 }
 
@@ -1454,8 +1507,24 @@ a.segmented-option {
     margin-top: 6px;
 }
 
-.add-category button[type="submit"] {
-    align-self: flex-start;
+.add-category .bucket-field {
+    grid-column: 1 / -1;
+}
+
+.add-category .segmented {
+    display: flex;
+}
+
+.add-category .segmented-option {
+    flex: 1;
+    justify-content: center;
+}
+
+.add-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
 }
 
 /* Narrow screens: one column for now (the phone layout comes later) */
@@ -1464,12 +1533,24 @@ a.segmented-option {
         grid-template-columns: minmax(0, 1fr);
         gap: var(--space-5);
     }
+
+    .add-category {
+        margin-top: var(--space-4);
+        padding: var(--space-4);
+        border: 1px solid var(--color-hairline);
+        border-top-color: var(--color-ink);
+        border-radius: var(--radius-md);
+    }
+
+    .categories-head {
+        margin-bottom: var(--space-4);
+    }
 }
 
 /* Small screens: Type is as wide as the other filters, its options sharing the width;
    Clear moves to the right */
 @media (max-width: 600px) {
-    .filter-bar > div.type-field {
+    .filter-bar>div.type-field {
         flex: 1 1 100%;
     }
 
@@ -1482,7 +1563,7 @@ a.segmented-option {
         justify-content: center;
     }
 
-    .filter-bar > .button {
+    .filter-bar>.button {
         margin-left: auto;
     }
 }
@@ -1606,12 +1687,24 @@ a.segmented-option {
     border-radius: var(--radius-sm);
 }
 
-.segment-needs, .swatch-needs { background: var(--color-needs); }
-.segment-wants, .swatch-wants { background: var(--color-wants); }
-.segment-savings, .swatch-savings { background: var(--color-savings); }
+.segment-needs,
+.swatch-needs {
+    background: var(--color-needs);
+}
+
+.segment-wants,
+.swatch-wants {
+    background: var(--color-wants);
+}
+
+.segment-savings,
+.swatch-savings {
+    background: var(--color-savings);
+}
 
 /* What is left: a hatched outline instead of a fill */
-.segment-left, .swatch-left {
+.segment-left,
+.swatch-left {
     background: repeating-linear-gradient(135deg, var(--color-hairline) 0 2px, transparent 2px 6px);
     box-shadow: inset 0 0 0 1px var(--color-hairline);
 }
@@ -1647,16 +1740,27 @@ a.segmented-option {
 }
 
 /* Each bucket sets its colours: bright for the bar, the dark shade for text */
-.bucket-needs { --bucket: var(--color-needs); --bucket-text: var(--color-needs); }
-.bucket-wants { --bucket: var(--color-wants); --bucket-text: var(--color-wants-text); }
-.bucket-savings { --bucket: var(--color-savings); --bucket-text: var(--color-savings-text); }
+.bucket-needs {
+    --bucket: var(--color-needs);
+    --bucket-text: var(--color-needs);
+}
+
+.bucket-wants {
+    --bucket: var(--color-wants);
+    --bucket-text: var(--color-wants-text);
+}
+
+.bucket-savings {
+    --bucket: var(--color-savings);
+    --bucket-text: var(--color-savings-text);
+}
 
 /* Stacked on small screens: a hairline between buckets */
 .bucket {
     padding: var(--space-5) 0;
 }
 
-.bucket + .bucket {
+.bucket+.bucket {
     border-top: 1px solid var(--color-hairline);
 }
 
@@ -1678,7 +1782,7 @@ a.segmented-option {
         padding-right: 0;
     }
 
-    .bucket + .bucket {
+    .bucket+.bucket {
         border-top: 0;
         border-left: 1px solid var(--color-hairline);
     }
@@ -1980,18 +2084,18 @@ a.segmented-option {
         text-align: left;
     }
 
-    .category-row > .button {
+    .category-row>.button {
         grid-column: 3;
         grid-row: 1 / 3;
         width: 100%;
     }
 
-    .category-row > form {
+    .category-row>form {
         grid-column: 4;
         grid-row: 1 / 3;
     }
 
-    .category-row > form button {
+    .category-row>form button {
         width: 100%;
     }
 
@@ -2024,24 +2128,24 @@ a.segmented-option {
         grid-row: 1;
     }
 
-    .rename-form > button {
+    .rename-form>button {
         grid-column: 3;
         grid-row: 2;
     }
 
-    .rename-form > .button {
+    .rename-form>.button {
         grid-column: 4;
         grid-row: 2;
     }
 
     /* With an error, the message takes the second line and the buttons move to the third */
-    .rename-form > .field-error {
+    .rename-form>.field-error {
         grid-column: 1 / -1;
         grid-row: 2;
     }
 
-    .rename-form:has(> .field-error) > button,
-    .rename-form:has(> .field-error) > .button {
+    .rename-form:has(> .field-error)>button,
+    .rename-form:has(> .field-error)>.button {
         grid-row: 3;
     }
 }

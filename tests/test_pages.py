@@ -372,9 +372,11 @@ def test_no_pages_use_the_old_secondary_style(client, add_expense, url):
     assert "secondary" not in client.get(url).data.decode()
 
 
-def test_archive_uses_the_quiet_button(client, category_id):
-    """Check that Archive is a quiet button, as repeated row actions are."""
-    assert 'class="quiet small">Archive' in client.get("/categories").data.decode()
+def test_category_row_actions_use_the_ghost_button(client):
+    """Check that Rename and Archive are ghost buttons, like the other row actions."""
+    page = client.get("/categories").data.decode()
+    assert 'class="ghost small">Archive' in page
+    assert '<a class="button ghost small"' in page and ">Rename</a>" in page
 
 
 def month_nav_html(client, url):

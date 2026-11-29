@@ -1405,6 +1405,15 @@ a.segmented-option {
             var(--color-hairline-soft) 6px 7px);
 }
 
+/* The hatch stays behind the row, not behind its buttons */
+.category-row.is-archived .ghost {
+    background: var(--color-paper);
+}
+
+.category-row.is-archived .ghost:hover {
+    background: var(--color-surface);
+}
+
 /* The row being renamed becomes a form on a soft surface, at the same 56px as the others */
 .category-row.is-editing {
     padding: 0 var(--space-3);
@@ -2047,7 +2056,7 @@ a.segmented-option {
 @media (max-width: 600px) {
     .category-row {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) 5rem 5rem;
+        grid-template-columns: auto minmax(0, 1fr) 4.5rem 4.5rem;
         column-gap: var(--space-2);
         row-gap: 0;
         align-items: center;
@@ -2097,6 +2106,20 @@ a.segmented-option {
 
     .category-row>form button {
         width: 100%;
+    }
+
+    /* Visible button: 36px. The touch area stays 44px, with an invisible extension */
+    .category-row>.button,
+    .category-row>form button {
+        position: relative;
+        min-height: var(--control-height-small);
+    }
+
+    .category-row>.button::after,
+    .category-row>form button::after {
+        content: "";
+        position: absolute;
+        inset: -4px 0;
     }
 
     /* The row being renamed keeps its own layout (its form wraps in the next step) */

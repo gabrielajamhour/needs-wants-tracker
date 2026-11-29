@@ -169,11 +169,11 @@
                         {% if not c["is_active"] %}<span class="category-state">Archived</span>{% endif %}
                         <span class="category-uses">{{ uses_label(c["uses"]) }}</span>
                     </span>
-                    <a class="button quiet small"
+                    <a class="button ghost small"
                         href="{{ url_for('manage_categories', show=selected or None, edit=c['id']) }}">Rename</a>
                     <form method="post" action="{{ url_for('toggle_category', category_id=c['id']) }}" class="inline">
                         <input type="hidden" name="show" value="{{ selected }}">
-                        <button type="submit" class="quiet small">{{ "Archive" if c["is_active"] else "Restore"
+                        <button type="submit" class="ghost small">{{ "Archive" if c["is_active"] else "Restore"
                             }}</button>
                     </form>
                 </li>

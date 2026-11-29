@@ -1112,6 +1112,18 @@ h2 {
     pointer-events: none;
 }
 
+/* On touch screens the real field covers the title, so a tap reaches it directly:
+   iOS Safari only opens the native picker for a tap on the field itself */
+@media (pointer: coarse) {
+    .month-picker.is-enhanced .month-input {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        font-size: 16px; /* Keeps iOS from zooming the page when the field is focused */
+        pointer-events: auto;
+    }
+}
+
 /* One centered toolbar: month navigation on the left, income on the right.
    Items align at the bottom so the arrows sit on the same line as the income field. */
 .summary-toolbar {

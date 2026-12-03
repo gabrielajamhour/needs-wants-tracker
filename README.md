@@ -51,7 +51,7 @@ For each decision I considered another option and picked what is best for a firs
 - **Left to spend counts savings as spent.** Money set aside is no longer available to spend, so the figure matches the bank account when savings leave it.
 - **Savings is a goal, not a cap.** Two buckets limit spending and the third pushes you to save, which is the point of the rule. It never turns red.
 - **The category suggestion is plain SQL, with no AI.** It looks for the exact name, ignores archived categories, breaks ties by use and recency, and always asks for confirmation.
-- **Security basics.** All SQL is parameterized, Jinja escapes output, deleting works only by POST, and redirect parameters are validated.
+- **Security basics.** All SQL is parameterized, Jinja escapes output, deleting works only by POST, redirect parameters are validated, and every form carries a CSRF token.
 - **Progressive enhancement.** Every page works without JavaScript; the scripts only make it nicer.
 
 ## Run it locally
@@ -111,7 +111,7 @@ The tests use a temporary database, so they never touch real data.
 - **v2** (in progress): the version I use day to day. Settings page (income and percentages), recurring and subscription expenses, limits per category, CSRF protection.
 - **v3** (planned): accounts for several people, so the app can be shared.
 
-**Current limitations:** there is no login and no CSRF protection yet. That is a deliberate choice for a local app for one person, and the first thing to add before it is shared.
+**Current limitations:** there is no login yet. That is a deliberate choice for a local app for one person, and the first thing to add before it is shared.
 
 ## Context
 

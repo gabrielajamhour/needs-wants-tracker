@@ -15,6 +15,9 @@
 
         {% if editing %}
             <form method="post" class="control-form income-form" novalidate>
+                
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
                 <input type="hidden" name="month" value="{{ month }}">
                 <div class="field">
                     <label for="income">Monthly income (€)</label>

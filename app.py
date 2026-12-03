@@ -3,6 +3,7 @@ from datetime import date, datetime
 from urllib.parse import urlsplit
 
 from flask import Flask, abort, flash, jsonify, redirect, render_template, request, session, url_for
+from flask_wtf.csrf import CSRFError, CSRFProtect
 
 # Imports from other files in the project
 from budget import build_cards, build_income_bar
@@ -23,6 +24,10 @@ app = Flask(__name__)
 app.config["DATABASE"] = os.environ.get("TRACKER_DB", DEFAULT_DB_PATH)
 
 app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32).hex()
+
+app.config["WTF_CSRF_TIME_LIMIT"] = None
+csrf = CSRFProtect(app)  # Every POST request must carry the session's token
+
 app.teardown_appcontext(close_db)  # Close connection when context finishes
 app.add_template_filter(cents_to_eur, "eur")  # Simplify function usage
 app.add_template_filter(month_label, "month_label")
@@ -770,3 +775,17 @@ def set_security_headers(response):
     response.headers.setdefault("Referrer-Policy", "same-origin")
     # only sends the source address when navigating within the site itself
     return response
+
+
+@app.errorhandler(CSRFError)
+def handle_csrf_error(error):
+    """Send the user back to the form with a message instead of a bare 400 page."""
+    flash("This form expired. Please try again.", "error")
+
+    # Go back only to a page of this site; anything else goes to the Summary
+    referrer = urlsplit(request.referrer or "")
+    if referrer.netloc == request.host and referrer.path:
+        query = f"?{referrer.query}" if referrer.query else ""
+        return redirect(referrer.path + query)
+
+    return redirect(url_for("summary"))

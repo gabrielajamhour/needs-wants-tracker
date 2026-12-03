@@ -23,7 +23,7 @@ def app(tmp_path):
 
     conn.close()
 
-    flask_app.config.update(DATABASE=db_path, TESTING=True)
+    flask_app.config.update(DATABASE=db_path, TESTING=True, WTF_CSRF_ENABLED=False)
 
     return flask_app
 

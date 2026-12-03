@@ -813,13 +813,20 @@ def unlock():
     status = 200
 
     if request.method == "POST" and password_hash:
-        if check_password_hash(password_hash, request.form.get("password", "")):
+        try:
+            password_ok = check_password_hash(password_hash, request.form.get("password", ""))
+        except ValueError:  # The hash in APP_PASSWORD_HASH is malformed (e.g. copied in part)
+            password_ok = False
+            error = "Access is not set up correctly (APP_PASSWORD_HASH is not a valid hash)."
+        else:
+            error = None if password_ok else "Wrong password."
+
+        if password_ok:
             session.clear()  # Start a fresh session once the password is right
             session["unlocked"] = True
             session.permanent = True  # Stay unlocked after the browser closes (31 days)
             return redirect(target)
 
-        error = "Wrong password."
         status = 400
 
     elif request.method == "POST":

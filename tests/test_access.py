@@ -70,3 +70,12 @@ def test_missing_hash_keeps_everything_locked(client, app):
     assert response.status_code == 400
     assert b"Access is not set up yet" in response.data
     assert client.get("/").status_code == 302
+
+
+def test_malformed_hash_shows_a_message(client, app):
+    """Verify that a badly copied hash keeps the app locked without crashing."""
+    app.config.update(REQUIRE_PASSWORD=True, PASSWORD_HASH="32768:8:1$salt$hash")
+    response = unlock(client, password="anything")
+    assert response.status_code == 400
+    assert b"not a valid hash" in response.data
+    assert client.get("/").status_code == 302

@@ -1,4 +1,11 @@
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def count_rows(db_rows, table):
@@ -66,7 +73,28 @@ def test_security_headers(client, url):
     assert response.headers["Referrer-Policy"] == "same-origin"
 
 
-def test_secret_key_is_not_hard_coded(app):
-    """Verify that the application does not use the default development secret key."""
-    assert app.secret_key
-    assert app.secret_key != "dev-only-change-me"
+def test_app_refuses_to_start_without_a_secret_key():
+    """Verify that a missing SECRET_KEY stops the app instead of using a random key."""
+    env = {key: value for key, value in os.environ.items() if key != "SECRET_KEY"}
+    result = subprocess.run(
+        [sys.executable, "-c", "import app"], cwd=ROOT, env=env, capture_output=True, text=True
+    )
+    assert result.returncode != 0
+    assert "SECRET_KEY is not set" in result.stderr
+
+
+def test_session_cookie_settings(app):
+    """Verify the cookie protections that do not depend on HTTPS."""
+    assert app.config["SESSION_COOKIE_HTTPONLY"]
+    assert app.config["SESSION_COOKIE_SAMESITE"] == "Lax"
+    assert app.config["PERMANENT_SESSION_LIFETIME"].days == 30
+
+
+def test_hsts_only_in_production(client, app):
+    """Verify that the HTTPS-only header is sent in production and not locally."""
+    assert "Strict-Transport-Security" not in client.get("/").headers
+    app.config["PRODUCTION"] = True
+    try:
+        assert client.get("/").headers["Strict-Transport-Security"] == "max-age=31536000"
+    finally:
+        app.config["PRODUCTION"] = False

@@ -1,5 +1,5 @@
 import os
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from urllib.parse import urlsplit
 
 from flask import Flask, abort, flash, jsonify, redirect, render_template, request, session, url_for
@@ -24,7 +24,21 @@ from helpers import (
 app = Flask(__name__)
 app.config["DATABASE"] = os.environ.get("TRACKER_DB", DEFAULT_DB_PATH)
 
-app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32).hex()
+# The secret key signs the session cookie. It must stay the same between restarts,
+# or every device is locked again (locally it comes from .env, online from the WSGI file)
+secret_key = os.environ.get("SECRET_KEY")
+if not secret_key:
+    raise RuntimeError("SECRET_KEY is not set. Add it to .env (see README: Run it locally).")
+app.secret_key = secret_key
+
+# Production turns on the settings that only work over HTTPS
+app.config["PRODUCTION"] = os.environ.get("APP_ENV") == "production"
+
+app.config.update(
+    SESSION_COOKIE_SAMESITE="Lax",  # Other sites cannot send the cookie with their forms
+    SESSION_COOKIE_SECURE=app.config["PRODUCTION"],  # HTTPS only (flask run uses HTTP)
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),  # How long a device stays unlocked
+)
 
 app.config["WTF_CSRF_TIME_LIMIT"] = None
 csrf = CSRFProtect(app)  # Every POST request must carry the session's token
@@ -824,7 +838,7 @@ def unlock():
         if password_ok:
             session.clear()  # Start a fresh session once the password is right
             session["unlocked"] = True
-            session.permanent = True  # Stay unlocked after the browser closes (31 days)
+            session.permanent = True  # Stay unlocked after the browser closes (30 days)
             return redirect(target)
 
         status = 400
@@ -851,6 +865,11 @@ def set_security_headers(response):
     # prevents another site from placing your app and trick the user into clicking
     response.headers.setdefault("Referrer-Policy", "same-origin")
     # only sends the source address when navigating within the site itself
+
+    if app.config["PRODUCTION"]:
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+        # tells the browser to open this site only over HTTPS for the next year
+
     return response
 
 

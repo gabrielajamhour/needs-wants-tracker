@@ -1,11 +1,15 @@
+import os
 import sqlite3
 from datetime import date
 from pathlib import Path
 
 import pytest
 
-from app import app as flask_app
-from db import get_db
+# app.py refuses to start without a secret key; the tests use a fixed one
+os.environ.setdefault("SECRET_KEY", "test-only-secret-key")
+
+from app import app as flask_app  # noqa: E402
+from db import get_db  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 

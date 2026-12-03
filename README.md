@@ -63,10 +63,21 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python init_db.py
-flask run
 ```
 
-Then open http://127.0.0.1:5000. `init_db.py` creates `instance/tracker.db` with the default categories and no expenses.
+Create a `.env` file in the project folder (it is ignored by Git) with a secret key and the hash of the password that unlocks the app:
+
+```powershell
+python -c "import secrets; print(secrets.token_hex(32))"
+python -c "from getpass import getpass; from werkzeug.security import generate_password_hash; print(generate_password_hash(getpass()))"
+```
+
+```
+SECRET_KEY='paste-the-key'
+APP_PASSWORD_HASH='paste-the-whole-hash'
+```
+
+Then run `flask run` and open http://127.0.0.1:5000. `init_db.py` creates `instance/tracker.db` with the default categories and no expenses.
 
 To try it with three months of sample data:
 
@@ -76,7 +87,7 @@ $env:TRACKER_DB = "$PWD\instance\demo.db"
 flask run
 ```
 
-`TRACKER_DB` chooses the database file, and `SECRET_KEY` (optional) fixes the session key; without it a random key is generated each time the app starts.
+`TRACKER_DB` chooses the database file. Online, `APP_ENV=production` turns on the HTTPS-only cookie and header
 
 ### Run the tests
 

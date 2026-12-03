@@ -4,6 +4,7 @@ from urllib.parse import urlsplit
 
 from flask import Flask, abort, flash, jsonify, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import CSRFError, CSRFProtect
+from werkzeug.security import check_password_hash
 
 # Imports from other files in the project
 from budget import build_cards, build_income_bar
@@ -28,10 +29,17 @@ app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32).hex()
 app.config["WTF_CSRF_TIME_LIMIT"] = None
 csrf = CSRFProtect(app)  # Every POST request must carry the session's token
 
+# Access gate: one password for the whole app (login with users comes in v3)
+app.config["PASSWORD_HASH"] = os.environ.get("APP_PASSWORD_HASH")
+app.config["REQUIRE_PASSWORD"] = True
+
 app.teardown_appcontext(close_db)  # Close connection when context finishes
 app.add_template_filter(cents_to_eur, "eur")  # Simplify function usage
 app.add_template_filter(month_label, "month_label")
 app.add_template_filter(format_date, "date_label")
+
+# Pages a visitor can open before entering the password
+OPEN_ENDPOINTS = {"unlock", "static"}
 
 # Types of expenses
 TYPE_ORDER = ("needs", "wants", "savings")
@@ -170,6 +178,20 @@ def safe_origin(target):
     return target
 
 
+def safe_local_path(target, default):
+    """Accept only a path on this site, so a link cannot send the user to another site."""
+
+    # "//site.com" and "/\site.com" look like paths but browsers open them as other sites
+    if not target or not target.startswith("/") or target.startswith("//") or "\\" in target:
+        return default
+
+    parts = urlsplit(target)
+    if parts.scheme or parts.netloc:
+        return default
+
+    return target
+
+
 def category_name_exists(db, name, exclude_id=None):
     """Check whether another category uses this name (case-insensitive)."""
     row = db.execute(
@@ -249,6 +271,18 @@ def inject_constants():
         "MAX_NAME_LENGTH": MAX_NAME_LENGTH,
         "TYPE_ORDER": TYPE_ORDER,
     }
+
+
+@app.before_request
+def require_unlock():
+    """Send a visitor who has not entered the password to the unlock page."""
+    if not app.config["REQUIRE_PASSWORD"] or request.endpoint in OPEN_ENDPOINTS:
+        return None
+
+    if session.get("unlocked"):
+        return None
+
+    return redirect(url_for("unlock", next=request.full_path.rstrip("?")))
 
 
 @app.route("/expenses")
@@ -763,6 +797,42 @@ def toggle_category(category_id):
     flash("Category updated.", "success")
 
     return back_to_categories()
+
+
+@app.route("/unlock", methods=["GET", "POST"])
+def unlock():
+    """Ask for the app's password and remember on this device that it was entered."""
+
+    target = safe_local_path(request.values.get("next"), url_for("summary"))
+
+    if session.get("unlocked"):
+        return redirect(target)
+
+    password_hash = app.config["PASSWORD_HASH"]
+    error = None if password_hash else "Access is not set up yet (APP_PASSWORD_HASH is missing)."
+    status = 200
+
+    if request.method == "POST" and password_hash:
+        if check_password_hash(password_hash, request.form.get("password", "")):
+            session.clear()  # Start a fresh session once the password is right
+            session["unlocked"] = True
+            session.permanent = True  # Stay unlocked after the browser closes (31 days)
+            return redirect(target)
+
+        error = "Wrong password."
+        status = 400
+
+    elif request.method == "POST":
+        status = 400
+
+    return render_template("unlock.html", error=error, next=target), status
+
+
+@app.post("/lock")
+def lock():
+    """Forget on this device that the password was entered."""
+    session.clear()
+    return redirect(url_for("unlock"))
 
 
 @app.after_request

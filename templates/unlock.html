@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Unlock
+{% endblock %}
+
+{% block content %}
+
+<div class="unlock-page">
+
+    <h1>Unlock</h1>
+
+    <p class="hint">Enter the password to open the tracker on this device.</p>
+
+    <form method="post" class="unlock-form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" autofocus
+                {% if error %} aria-invalid="true" aria-describedby="password-error"{% endif %}>
+
+            {% if error %}
+                <p class="field-error" id="password-error">
+                    {% include "_warning_icon.html" %}
+                    {{ error }}
+                </p>
+            {% endif %}
+        </div>
+
+        <button type="submit">Unlock</button>
+    </form>
+
+</div>
+
+{% endblock %}

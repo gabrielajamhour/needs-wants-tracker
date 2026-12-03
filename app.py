@@ -1,8 +1,21 @@
+import io
 import os
+import sqlite3
 from datetime import date, datetime, timedelta
 from urllib.parse import urlsplit
 
-from flask import Flask, abort, flash, jsonify, redirect, render_template, request, session, url_for
+from flask import (
+    Flask,
+    abort,
+    flash,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    send_file,
+    session,
+    url_for,
+)
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.security import check_password_hash
 
@@ -811,6 +824,29 @@ def toggle_category(category_id):
     flash("Category updated.", "success")
 
     return back_to_categories()
+
+
+@app.get("/backup")
+def download_backup():
+    """Send a consistent copy of the whole database, named with today's date."""
+
+    # The backup API copies the database page by page, so the copy is consistent
+    # even if a write happens at the same time (copying the file directly is not)
+    copy = sqlite3.connect(":memory:")
+    try:
+        get_db().backup(copy)
+        data = copy.serialize()  # The in-memory copy as the bytes of a .db file
+    finally:
+        copy.close()
+
+    response = send_file(
+        io.BytesIO(data),
+        mimetype="application/vnd.sqlite3",
+        as_attachment=True,
+        download_name=f"tracker-{today().isoformat()}.db",
+    )
+    response.headers["Cache-Control"] = "no-store"  # Financial data: never keep it in a cache
+    return response
 
 
 @app.route("/unlock", methods=["GET", "POST"])

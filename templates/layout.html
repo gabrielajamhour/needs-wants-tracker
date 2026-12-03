@@ -76,11 +76,17 @@
         <div class="footer-inner">
             <p>A CS50 project by Gabriela Rego Jamhour</p>
 
-            {% if session.get("unlocked") %}
-                <form method="post" action="{{ url_for('lock') }}" class="inline">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="ghost small">Lock</button>
-                </form>
+            {% if request.endpoint != "unlock" %}
+                <div class="footer-actions">
+                    <a class="button ghost small" href="{{ url_for('download_backup') }}">Download backup</a>
+
+                    {% if session.get("unlocked") %}
+                        <form method="post" action="{{ url_for('lock') }}" class="inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="ghost small">Lock</button>
+                        </form>
+                    {% endif %}
+                </div>
             {% endif %}
         </div>
     </footer>

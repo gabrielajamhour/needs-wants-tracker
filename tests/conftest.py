@@ -1,15 +1,15 @@
 import os
-import sqlite3
 from datetime import date
 from pathlib import Path
 
 import pytest
 
+from db import create_db, get_db  # noqa: E402
+
 # app.py refuses to start without a secret key; the tests use a fixed one
 os.environ.setdefault("SECRET_KEY", "test-only-secret-key")
 
 from app import app as flask_app  # noqa: E402
-from db import get_db  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -20,12 +20,7 @@ def app(tmp_path):
 
     db_path = tmp_path / "test.db"
 
-    conn = sqlite3.connect(db_path)
-
-    conn.executescript((ROOT / "schema.sql").read_text(encoding="utf-8"))
-    conn.executescript((ROOT / "seed.sql").read_text(encoding="utf-8"))
-
-    conn.close()
+    create_db(db_path)  # Schema, default categories and every migration
 
     flask_app.config.update(
         DATABASE=db_path, TESTING=True, WTF_CSRF_ENABLED=False, REQUIRE_PASSWORD=False

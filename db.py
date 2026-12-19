@@ -10,6 +10,7 @@ from flask import current_app, g
 
 BASE = Path(__file__).parent
 DEFAULT_DB_PATH = BASE / "instance" / "tracker.db"
+MIGRATIONS_DIR = BASE / "migrations"
 
 
 def create_db(path):
@@ -20,9 +21,34 @@ def create_db(path):
     try:
         conn.executescript((BASE / "schema.sql").read_text(encoding="utf-8"))
         conn.executescript((BASE / "seed.sql").read_text(encoding="utf-8"))
+        migrate(conn)
         conn.commit()
     finally:
         conn.close()
+
+
+def migrate(conn):
+    """Apply, in order, every migration newer than the database; return the new version."""
+
+    # user_version is a number stored in the database file itself (0 = schema.sql only)
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+
+    for path in sorted(MIGRATIONS_DIR.glob("[0-9][0-9][0-9][0-9]_*.sql")):
+        number = int(path.name[:4])
+        if number <= version:
+            continue
+
+        script = path.read_text(encoding="utf-8")
+        try:
+            # One transaction per migration: it is applied whole or not at all
+            conn.executescript(f"BEGIN;\n{script}\nPRAGMA user_version = {number};\nCOMMIT;")
+        except sqlite3.Error:
+            conn.rollback()
+            raise
+
+        version = number
+
+    return version
 
 
 # Open connection
